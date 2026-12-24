@@ -23,7 +23,7 @@ Important : ce projet est une implémentation indépendante. Il ne constitue pas
 - Diamètre libre, à la saisie ou au curseur, avec un diagnostic quand il ne respecte pas les règles.
 - Tableau des critères de BRASSE : formule, borne ou cible, valeur de la configuration proposée, et coche quand le critère est respecté.
 - Vue en plan, vue en coupe et explication du choix.
-- Lien vers le calcul affiché, et fiche imprimable (ou PDF) : critères vérifiés, explications, comparaison, plans, modèles, consignes de pose et métriques.
+- Lien vers le calcul affiché, et fiche imprimable (ou PDF) : sur deux pages, critères vérifiés, explications, comparaison, plans, consignes de pose et métriques.
 - Diagramme de Givoni interactif, pour comprendre quand un brasseur d'air suffit.
 - Comparatif des 48 configurations testées par BRASSE II, avec la vitesse d'air obtenue sous une limite de bruit choisie.
 - Français et anglais, unités métriques et impériales, thème sombre et thème clair.
@@ -130,6 +130,11 @@ Consulter le fichier [LICENSE](LICENSE) pour le texte complet de la licence.
 Cette licence est cohérente avec un projet open source destiné à être diffusé largement, y compris lorsqu'il est utilisé au travers d'un service en ligne.
 
 ## Historique
+
+### [0.10.3] - 2026-12-24
+
+- Fiche imprimée ramenée à deux pages : les deux vues sont côte à côte et la liste des modèles testés n'y figure plus.
+- Vue en coupe : l'étiquette de la hauteur de sécurité ne se superpose plus au premier brasseur.
 
 ### [0.10.2] - 2026-12-24
 

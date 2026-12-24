@@ -1801,7 +1801,7 @@ canvas {
     #constraints-section > summary::after,
     #options-section tr > :last-child,
     #market-section,
-    #models-more,
+    #models-section,
     .footer-project-links {
         display: none !important;
     }
@@ -1843,79 +1843,143 @@ canvas {
         border: none;
     }
 
+    /* Everything on two pages */
+    .logo-area {
+        gap: 0.5rem;
+    }
+
+    .logo-icon,
+    .logo-icon img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .logo-area h1 {
+        font-size: 11pt;
+    }
+
+    .header-content {
+        padding: 0;
+    }
+
+    .logo-area .subtitle {
+        font-size: 7.5pt;
+    }
+
+    .print-only {
+        margin-bottom: 0.4rem;
+    }
+
+    .print-only h2 {
+        margin-top: 0.3rem;
+        font-size: 13pt;
+    }
+
     .summary-grid,
     .viz-container,
     .results-section {
-        padding: 0.6rem 0;
+        padding: 0.45rem 0;
     }
 
     .summary-grid {
         grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
     }
 
+    .summary-card {
+        padding: 0.35rem 0.5rem;
+    }
+
+    .card-value {
+        margin-bottom: 0;
+        font-size: 13pt;
+    }
+
+    .card-mounting .card-value {
+        min-height: 1.2em;
+        font-size: 11pt;
+    }
+
+    .card-label {
+        font-size: 6.5pt;
+    }
+
+    .result-notice {
+        margin: 0.2rem 0 0.4rem;
+        padding: 0.35rem 0.6rem;
+        font-size: 8pt;
+        line-height: 1.4;
+    }
+
+    /* Whole sections: Firefox would otherwise leave a heading alone at the bottom of a page */
     .summary-card,
     .viz-block,
     .data-table tr,
-    .results-explanation p,
-    .metric-item,
     .result-notice,
-    #install-section .data-table-wrap,
-    .install-list li {
-        break-inside: avoid;
-    }
-
-    .results-section h3,
-    .section-intro {
-        break-after: avoid;
-    }
-
-    /* Firefox ignores the rule above and would leave a heading alone at the bottom of a page */
+    .section-note,
     #explanation-section,
-    #install-section {
-        break-before: page;
-    }
-
     #options-section,
-    #models-section,
+    #install-section,
     #metrics-section,
     #app-footer {
         break-inside: avoid;
     }
 
-    .canvas-wrapper canvas {
-        width: auto !important;
-        height: auto !important;
-        max-width: 100%;
-        max-height: 72mm;
+    .results-section h3 {
+        margin-bottom: 0.35rem;
+        font-size: 8.5pt;
+        break-after: avoid;
     }
 
-    .canvas-wrapper #canvas-section {
-        max-height: 52mm;
+    .section-intro,
+    .results-explanation p,
+    .install-list {
+        font-size: 8pt;
+        line-height: 1.4;
     }
 
-    .viz-block h3 {
-        padding: 0.4rem 0.8rem;
+    .section-intro {
+        margin-bottom: 0.35rem;
     }
 
-    .data-table-wrap {
+    .section-note {
+        margin-top: 0.3rem;
+        font-size: 7pt;
+        line-height: 1.35;
+    }
+
+    .data-table-wrap,
+    .constraints-accordion .data-table-wrap {
+        margin-top: 0;
         overflow: visible;
         border-radius: 0;
     }
 
-    /* All the criteria on the first page */
-    .criteria-table {
-        font-size: 8.5pt;
-        line-height: 1.35;
+    .data-table {
+        font-size: 8pt;
+        line-height: 1.3;
     }
 
-    .criteria-table th,
-    .criteria-table td {
-        padding: 0.22rem 0.5rem;
+    .data-table thead th {
+        font-size: 7.5pt;
     }
 
-    .section-note {
-        margin-top: 0.5rem;
-        break-inside: avoid;
+    .data-table th,
+    .data-table td {
+        padding: 0.14rem 0.5rem;
+    }
+
+    .data-table tbody th {
+        min-width: 0;
+    }
+
+    /* Notes beside the values rather than below */
+    .data-table small,
+    #options-body small,
+    .install-list small {
+        display: inline;
+        margin-left: 0.35rem;
+        font-size: 7pt;
     }
 
     /* The layout of the sheet, among the other numbers of fans */
@@ -1923,19 +1987,14 @@ canvas {
         font-weight: 700;
     }
 
-    .result-notice {
-        margin: 0.4rem 0;
-    }
-
     .results-explanation {
         display: block;
     }
 
     .results-explanation p {
-        margin-bottom: 0.4rem;
+        margin-bottom: 0.2rem;
         padding: 0;
         border: none;
-        line-height: 1.5;
     }
 
     /* The definitions only show on screen, when pointed at */
@@ -1950,25 +2009,72 @@ canvas {
         display: none;
     }
 
+    .viz-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    .viz-block h3 {
+        padding: 0.25rem 0.6rem;
+        font-size: 7.5pt;
+    }
+
+    .canvas-wrapper {
+        padding: 0.3rem;
+    }
+
+    .canvas-wrapper canvas {
+        width: auto !important;
+        height: auto !important;
+        max-width: 100%;
+        max-height: 62mm;
+    }
+
+    .install-list {
+        margin-top: 0.4rem;
+    }
+
+    .install-list li + li {
+        margin-top: 0.1rem;
+    }
+
     .metrics-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 0 1.5rem;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0 1.2rem;
     }
 
     .metric-item {
-        padding: 0.3rem 0;
+        padding: 0.12rem 0;
         border: none;
         border-bottom: 1px solid var(--border);
         border-radius: 0;
     }
 
-    .data-table th,
-    .data-table td {
-        padding: 0.35rem 0.5rem;
+    .metric-label,
+    .metric-value {
+        font-size: 8pt;
     }
 
     #print-link {
+        margin: 0.2rem 0;
         overflow-wrap: anywhere;
-        font-size: 9pt;
+        font-size: 8pt;
+    }
+
+    #app-footer,
+    #app-footer * {
+        margin: 0 !important;
+        font-size: 7pt;
+        line-height: 1.35;
+    }
+
+    .footer-sources,
+    .footer-sources li {
+        display: block;
+    }
+
+    .footer-sources a,
+    .footer-sources span {
+        display: inline;
     }
 }

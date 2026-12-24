@@ -193,6 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         // A folded section would be printed without its content
         byId('constraints-section').open = true;
+        printing = true;
         document.documentElement.setAttribute('data-theme', 'light');
         drawViews(currentResult);
         byId('print-link').textContent = t('print_link', shareUrl(shareQuery()));
@@ -202,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (screenTheme === 'dark') document.documentElement.removeAttribute('data-theme');
         screenTheme = null;
         byId('constraints-section').open = criteriaOpen;
+        printing = false;
         // The print layout may still apply here: its width would leave the drawings squeezed on screen
         requestAnimationFrame(() => currentResult && drawViews(currentResult));
     });
@@ -960,12 +962,17 @@ function drawViews(r) {
 }
 
 // Sizes the canvas to its container and returns a context in CSS pixels
+// On the printed sheet, the views are side by side: drawn small, their labels keep a readable size
+const PRINT_VIEW = { width: 430, maxHeight: 300, scale: 3 };
+let printing = false;
+
 function prepareCanvas(id, heightFor) {
     const canvas = document.getElementById(id);
     const style = getComputedStyle(canvas.parentElement);
-    const width = canvas.parentElement.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    const height = heightFor(width);
-    const dpr = window.devicePixelRatio || 1;
+    const width = printing ? PRINT_VIEW.width
+        : canvas.parentElement.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const height = printing ? Math.min(PRINT_VIEW.maxHeight, heightFor(width)) : heightFor(width);
+    const dpr = printing ? PRINT_VIEW.scale : window.devicePixelRatio || 1;
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     canvas.style.width = `${width}px`;
@@ -1454,8 +1461,27 @@ function drawSectionView(r) {
 
     ctx.fillStyle = C.secText;
     ctx.font = '10px Inter, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(`${t('canvas_security')}: ${formatHeight(r.securityHeight)}`, offsetX + 5, secY - 4);
+    const secLabel = `${t('canvas_security')}: ${formatHeight(r.securityHeight)}`;
+    const secRight = offsetX + 5 + ctx.measureText(secLabel).width;
+    const hitsFan = secRight > fanCenterX - Math.max(fanRadius, 30) - 4 && secY - 14 < dLabelY + 6;
+    const hitsBadge = issueLabels.length > 0 && secY - 14 < offsetY + 32;
+    if (hitsFan || hitsBadge) {
+        // No room beside the first fan: under the floor, after a sample of the line
+        const x = offsetX + roomPxW / 2;
+        const y = offsetY + roomPxH + 28;
+        ctx.textAlign = 'center';
+        ctx.fillText(secLabel, x + 12, y);
+        const lineEnd = x + 12 - ctx.measureText(secLabel).width / 2 - 5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(lineEnd - 20, y - 3);
+        ctx.lineTo(lineEnd, y - 3);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    } else {
+        ctx.textAlign = 'left';
+        ctx.fillText(secLabel, offsetX + 5, secY - 4);
+    }
 
     // Floor / Ceiling labels
     ctx.fillStyle = C.labelMuted;

@@ -111,7 +111,7 @@ window.I18n = {
             "footer_sources_brasse2_credits": "Crédits : Surya Consultants, LASA.",
             "footer_rules_interpretation": "Les règles de calepinage, indicateurs de performance et données marché affichés ici sont une interprétation de ces travaux publics.",
             "footer_code_source": "Code source",
-            "footer_version": "Version 0.10.2",
+            "footer_version": "Version 0.10.3",
             "footer_disclaimer": "Cet outil est fourni à titre indicatif. Consultez un professionnel pour toute installation.",
 
             // Dynamic strings, Errors, Tooltips
@@ -637,7 +637,7 @@ window.I18n = {
             "footer_sources_brasse2_credits": "Credits: Surya Consultants, LASA.",
             "footer_rules_interpretation": "Sizing rules, performance indicators and market data displayed here are an interpretation of these public works.",
             "footer_code_source": "Source Code",
-            "footer_version": "Version 0.10.2",
+            "footer_version": "Version 0.10.3",
             "footer_disclaimer": "This tool is provided for information purposes only. Consult a professional for any installation.",
 
             // Dynamic strings, Errors, Tooltips
