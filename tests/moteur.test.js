@@ -58,6 +58,9 @@ test('a diameter over the limit is explained, not refused', () => {
 });
 
 test('errors say why', () => {
+    assert.equal(Moteur.calculate(5, 4, 2.5, 'sejour', 160).error.code, 'diameter');
+    assert.equal(Moteur.calculate(4, 4, 2.5, 'sejour', null, { targetFanCount: 7 }).error.code, 'count');
+    assert.equal(Moteur.calculateDiagnostic(4, 1.2, 2.5, 'sejour', 120).error.code, 'narrow');
     assert.equal(Moteur.calculate(4, 3, 2.2, 'chambre').error.code, 'ceiling');
     assert.equal(Moteur.calculate(4, 1.2, 2.5, 'chambre').error.code, 'narrow');
     assert.equal(Moteur.calculate(1.5, 1.5, 2.5, 'chambre').error.code, 'small');
@@ -115,7 +118,48 @@ test('cooling effect follows the 94 BRASSE II measurements', () => {
     assert.equal(Brasse2.estimateCE(0), 0);
 });
 
+test('fan positions respect the distances, whichever side is entered first', () => {
+    for (const [a, b] of [[9, 5], [5, 9], [12, 9]]) {
+        const r = Moteur.calculate(a, b, 2.7, 'sejour');
+        assert.equal(r.L, Math.max(a, b));
+        assert.equal(r.fanPositions.length, r.numFans);
+        r.fanPositions.forEach((p, i) => {
+            const toWall = Math.min(p.x, r.L - p.x, p.y, r.W - p.y);
+            assert.ok(toWall >= r.D - 1e-9);
+            for (const q of r.fanPositions.slice(i + 1)) {
+                assert.ok(Math.hypot(p.x - q.x, p.y - q.y) >= 2.5 * r.D - 1e-9);
+            }
+        });
+    }
+});
+
+test('mounting: standard, low-profile, not compliant, and warnings', () => {
+    assert.equal(Moteur.resolveMounting(1.3, 2.7, 2.13).mountingType, 'Standard');
+    assert.equal(Moteur.resolveMounting(1.3, 2.5, 2.13).mountingType, 'Low-profile');
+    const bad = Moteur.resolveMounting(1.6, 2.4, 2.13);
+    assert.equal(bad.mountingType, 'Non conforme');
+    assert.equal(bad.hPalesOk, false);
+    assert.equal(Moteur.resolveMounting(1.1, 3, 2.13).bladesTooHigh, false);
+    assert.equal(Moteur.resolveMounting(0.9, 2.6, 2.13).bladesTooHigh, true, 'the safety height comes before 2 D');
+    assert.equal(Moteur.resolveMounting(1.62, 2.6, 2.13).bladesOppressive, true);
+});
+
+test('a higher safety height also applies to large fans', () => {
+    const r = Moteur.calculate(12, 10, 4.5, 'sport', null, { securityHeight: 4 });
+    assert.ok(r.hPales >= 4 - 1e-9);
+});
+
+test('asking for one fan does not switch an ordinary room to an industrial fan', () => {
+    assert.equal(Moteur.calculate(9, 9, 6, 'sejour', null, { targetFanCount: 1 }).error.code, 'count');
+    assert.ok(Moteur.calculate(40, 30, 6, 'bureau').large, 'a hall no small fan can cover gets large ones');
+});
+
 test('no speed is estimated for diameters that were never tested', () => {
+    assert.equal(Brasse2.reachableSpeed(64), null);
+    assert.equal(Brasse2.reachableSpeed(168), null);
+    assert.equal(Brasse2.reachableSpeed(NaN), null);
+    const at132 = Brasse2.FANS.filter(f => f.diam === 132 && f.vmoy_max).map(f => f.vmoy_max);
+    assert.equal(Brasse2.reachableSpeed(132), Brasse2.median(at132), 'fans of the same diameter all count');
     assert.equal(Brasse2.reachableSpeed(300), null);
     assert.ok(Brasse2.reachableSpeed(132) > 0.6);
 });

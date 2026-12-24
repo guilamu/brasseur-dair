@@ -43,7 +43,7 @@
         {"id":"1103DCR142","marque":"Faro","modele":"Malvinas","P_min":29,"P_max":75,"vmoy_min":0.55,"vmoy_max":0.91,"ce_min":2.65,"ce_max":3.41,"diam":142,"pales":4,"dist":0.63,"speeds":[{"v":"V1","rpm":145.7,"db":37.2},{"v":"V2","rpm":189.4,"db":46.3},{"v":"V3","rpm":214.4,"db":51},{"v":"V4","rpm":226.9,"db":53.5},{"v":"V5","rpm":235.9,"db":55.6}],"rpmMin":145.7,"rpmMax":235.9,"dbMin":37.2,"dbMax":55.6,"nbVit":5},
         {"id":"1201DCF132","marque":"Fanelite","modele":"ARATUA","P_min":5,"P_max":34,"vmoy_min":0.35,"vmoy_max":0.69,"ce_min":1.87,"ce_max":3.01,"diam":132,"pales":3,"dist":0.21,"speeds":[{"v":"V1","rpm":85.1,"db":25.6},{"v":"V2","rpm":103,"db":33},{"v":"V3","rpm":119.7,"db":38},{"v":"V4","rpm":133.8,"db":38.1},{"v":"V5","rpm":146.7,"db":41.7},{"v":"V6","rpm":166.8,"db":43.9}],"rpmMin":85.1,"rpmMax":166.8,"dbMin":25.6,"dbMax":43.9,"nbVit":6},
         {"id":"1401ACR132","marque":"Casafan","modele":"Titanum","P_min":5,"P_max":66,"vmoy_min":0.18,"vmoy_max":0.86,"ce_min":0.6,"ce_max":3.34,"diam":132,"pales":5,"dist":0.26,"speeds":[{"v":"V1","rpm":68.3,"db":25.2},{"v":"V2","rpm":164.2,"db":38.9},{"v":"V3","rpm":265.9,"db":55.1}],"rpmMin":68.3,"rpmMax":265.9,"dbMin":25.2,"dbMax":55.1,"nbVit":3},
-        {"id":"1402DCF142","marque":"CasaFan","modele":"Eco Pallas","P_min":1,"P_max":26,"vmoy_min":0.06,"vmoy_max":0.57,"ce_min":0,"ce_max":2.71,"diam":142,"pales":3,"dist":0.26,"speeds":[{"v":"V1","rpm":30,"db":25.9},{"v":"V2","rpm":55.1,"db":33.5},{"v":"V3","rpm":78.8,"db":39.1},{"v":"V4","rpm":102.9,"db":43.8},{"v":"V5","rpm":127.4,"db":47.6},{"v":"V6","rpm":152.1,"db":50.6}],"rpmMin":30,"rpmMax":152.1,"dbMin":25.9,"dbMax":50.6,"nbVit":6},
+        {"id":"1402DCF142","marque":"Casafan","modele":"Eco Pallas","P_min":1,"P_max":26,"vmoy_min":0.06,"vmoy_max":0.57,"ce_min":0,"ce_max":2.71,"diam":142,"pales":3,"dist":0.26,"speeds":[{"v":"V1","rpm":30,"db":25.9},{"v":"V2","rpm":55.1,"db":33.5},{"v":"V3","rpm":78.8,"db":39.1},{"v":"V4","rpm":102.9,"db":43.8},{"v":"V5","rpm":127.4,"db":47.6},{"v":"V6","rpm":152.1,"db":50.6}],"rpmMin":30,"rpmMax":152.1,"dbMin":25.9,"dbMax":50.6,"nbVit":6},
         {"id":"1403DCR152","marque":"Casafan","modele":"Eco genuino","P_min":3,"P_max":17,"vmoy_min":0.27,"vmoy_max":0.85,"ce_min":1.41,"ce_max":3.3,"diam":152,"pales":5,"dist":0.35,"speeds":[{"v":"V1","rpm":52.3,"db":25.1},{"v":"V2","rpm":60.7,"db":25.2},{"v":"V3","rpm":82.6,"db":25},{"v":"V4","rpm":101.8,"db":25.7},{"v":"V5","rpm":123.9,"db":28},{"v":"V6","rpm":155,"db":32.3}],"rpmMin":52.3,"rpmMax":155,"dbMin":25,"dbMax":32.3,"nbVit":6},
         {"id":"1404DCF140","marque":"Casafan","modele":"Eco regento","P_min":1,"P_max":26,"vmoy_min":0.14,"vmoy_max":0.73,"ce_min":0.1,"ce_max":3.08,"diam":140,"pales":3,"dist":0.27,"speeds":[{"v":"V1","rpm":31,"db":20.9},{"v":"V2","rpm":52,"db":21.1},{"v":"V3","rpm":74,"db":21.9},{"v":"V4","rpm":96,"db":24.9},{"v":"V5","rpm":118,"db":31.1},{"v":"V6","rpm":138,"db":36.2}],"rpmMin":31,"rpmMax":138,"dbMin":20.9,"dbMax":36.2,"nbVit":6},
         {"id":"1405ACF132","marque":"Casafan","modele":"Classic Flat III","P_min":25,"P_max":25,"vmoy_min":0.19,"vmoy_max":0.59,"ce_min":0.77,"ce_max":2.78,"diam":132,"pales":5,"dist":0.19,"speeds":[{"v":"V1","rpm":48.3,"db":22.7},{"v":"V2","rpm":88.8,"db":30.9},{"v":"V3","rpm":132.1,"db":42.6}],"rpmMin":48.3,"rpmMax":132.1,"dbMin":22.7,"dbMax":42.6,"nbVit":3},
@@ -53,9 +53,9 @@
         {"id":"1701DCR150","marque":"LucciAIR","modele":"Louisville","P_min":5,"P_max":38,"vmoy_min":0.57,"vmoy_max":1.18,"ce_min":2.7,"ce_max":3.76,"diam":150,"pales":5,"dist":0.29,"speeds":[{"v":"V1","rpm":85,"db":27.4},{"v":"V2","rpm":110,"db":36.9},{"v":"V3","rpm":127,"db":41.5},{"v":"V4","rpm":139,"db":45.5},{"v":"V5","rpm":150,"db":48.1},{"v":"V6","rpm":168,"db":51.7}],"rpmMin":85,"rpmMax":168,"dbMin":27.4,"dbMax":51.7,"nbVit":6},
         {"id":"1801DCR132","marque":"Wixled","modele":"Hanoi","P_min":5,"P_max":28,"vmoy_min":0.54,"vmoy_max":1.01,"ce_min":2.62,"ce_max":3.55,"diam":132,"pales":3,"dist":0.3,"speeds":[{"v":"V1","rpm":99,"db":29.3},{"v":"V2","rpm":116,"db":33.2},{"v":"V3","rpm":130,"db":37},{"v":"V4","rpm":144,"db":40},{"v":"V5","rpm":168,"db":45.4},{"v":"V6","rpm":187,"db":48.7}],"rpmMin":99,"rpmMax":187,"dbMin":29.3,"dbMax":48.7,"nbVit":6},
         {"id":"1803DCF132","marque":"Wixled","modele":"Bony","P_min":5,"P_max":28,"vmoy_min":0.34,"vmoy_max":0.53,"ce_min":1.83,"ce_max":2.61,"diam":132,"pales":3,"dist":0.19,"speeds":[{"v":"V1","rpm":108,"db":27.4},{"v":"V2","rpm":124,"db":32.9},{"v":"V3","rpm":137,"db":36.8},{"v":"V4","rpm":157,"db":41.4},{"v":"V5","rpm":180,"db":46.5},{"v":"V6","rpm":192,"db":48.5}],"rpmMin":108,"rpmMax":192,"dbMin":27.4,"dbMax":48.5,"nbVit":6},
-        {"id":"1802ACR132","marque":"Wixled","modele":"Taliou","P_min":15,"P_max":56,"vmoy_min":0.45,"vmoy_max":0.93,"ce_min":2.31,"ce_max":3.55,"rpmMin":null,"rpmMax":null,"dbMin":null,"dbMax":null,"nbVit":0,"diam":null,"pales":null,"dist":null},
+        {"id":"1802ACR132","marque":"Wixled","modele":"Taliou","P_min":15,"P_max":56,"vmoy_min":0.45,"vmoy_max":0.93,"ce_min":2.31,"ce_max":3.55,"rpmMin":null,"rpmMax":null,"dbMin":null,"dbMax":null,"nbVit":0,"speeds":[],"diam":null,"pales":null,"dist":null},
         {"marque":"RSOnline","modele":"?","id":"","diam":140,"pales":3,"dist":0.34,"speeds":[{"v":"V1","rpm":270,"db":59.7}],"rpmMin":270,"rpmMax":270,"dbMin":59.7,"dbMax":59.7,"nbVit":1},
-        {"id":"2101ACR122","marque":"Wiltec","modele":65052,"P_min":26,"P_max":55,"vmoy_min":0.44,"vmoy_max":0.69,"ce_min":2.29,"ce_max":3.01,"diam":122,"pales":4,"dist":0.26,"speeds":[{"v":"V1","rpm":118,"db":37.7},{"v":"V2","rpm":153,"db":42.4},{"v":"V3","rpm":189,"db":46.7}],"rpmMin":118,"rpmMax":189,"dbMin":37.7,"dbMax":46.7,"nbVit":3},
+        {"id":"2101ACR122","marque":"Wiltec","modele":"65052","P_min":26,"P_max":55,"vmoy_min":0.44,"vmoy_max":0.69,"ce_min":2.29,"ce_max":3.01,"diam":122,"pales":4,"dist":0.26,"speeds":[{"v":"V1","rpm":118,"db":37.7},{"v":"V2","rpm":153,"db":42.4},{"v":"V3","rpm":189,"db":46.7}],"rpmMin":118,"rpmMax":189,"dbMin":37.7,"dbMax":46.7,"nbVit":3},
         {"id":"2301ACR122","marque":"Proficare","modele":"PC-DVL-3071","P_min":59,"P_max":63,"vmoy_min":0.37,"vmoy_max":0.76,"ce_min":1.97,"ce_max":3.14,"diam":122,"pales":null,"dist":0.23,"speeds":[{"v":"V1","rpm":142,"db":41.6},{"v":"V2","rpm":238,"db":54.4},{"v":"V3","rpm":283,"db":59.3}],"rpmMin":142,"rpmMax":283,"dbMin":41.6,"dbMax":59.3,"nbVit":3},
         {"id":"2401DCR117","marque":"Frabilamp","modele":"Klod","P_min":4,"P_max":28,"vmoy_min":0.34,"vmoy_max":0.73,"ce_min":1.84,"ce_max":3.09,"diam":117,"pales":4,"dist":0.33,"speeds":[{"v":"V1","rpm":110,"db":27.6},{"v":"V2","rpm":130,"db":32.6},{"v":"V3","rpm":154,"db":38.6},{"v":"V4","rpm":175,"db":42.5},{"v":"V5","rpm":201,"db":46.6},{"v":"V6","rpm":233,"db":51.9}],"rpmMin":110,"rpmMax":233,"dbMin":27.6,"dbMax":51.9,"nbVit":6}
     ];
@@ -77,16 +77,16 @@
         return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
     }
 
-    // Average speed a fan of this diameter reaches at full speed: median of the 12 tested fans with the
-    // closest diameter. Null outside the tested range: there is nothing to base an estimate on.
+    // Average speed a fan of this diameter reaches at full speed: median of the tested fans with the closest
+    // diameter, at least 12 of them (20 fans share 132 cm: fans at the same distance are all kept).
+    // Null outside the tested range: there is nothing to base an estimate on.
     // The fans were tested at 0.23 D from the ceiling (median), so no extra low-profile penalty is applied.
     function reachableSpeed(diameterCm) {
-        if (diameterCm < TESTED_MIN_CM - 5 || diameterCm > TESTED_MAX_CM + 5) return null;
-        const nearest = FANS
-            .filter(f => f.diam && f.vmoy_max)
-            .sort((a, b) => Math.abs(a.diam - diameterCm) - Math.abs(b.diam - diameterCm))
-            .slice(0, 12);
-        return median(nearest.map(f => f.vmoy_max));
+        if (!(diameterCm >= TESTED_MIN_CM - 5 && diameterCm <= TESTED_MAX_CM + 5)) return null;
+        const measured = FANS.filter(f => f.diam && f.vmoy_max);
+        const gap = (fan) => Math.abs(fan.diam - diameterCm);
+        const reach = measured.map(gap).sort((a, b) => a - b)[11];
+        return median(measured.filter(f => gap(f) <= reach).map(f => f.vmoy_max));
     }
 
     return { FANS, TESTED_MIN_CM, TESTED_MAX_CM, estimateCE, reachableSpeed, median };

@@ -45,43 +45,40 @@
     };
 
     const isLarge = (D) => D + EPSILON >= LARGE_D;
-    const floorCm = (meters) => Math.floor(meters * 100 + 1e-6);
-    const ceilCm = (meters) => Math.ceil(meters * 100 - 1e-6);
+    // Tolerance ten times tighter than EPSILON, so that a rounded diameter always passes the checks
+    const floorCm = (meters) => Math.floor(meters * 100 + EPSILON * 10);
+    const ceilCm = (meters) => Math.ceil(meters * 100 - EPSILON * 10);
 
     // Largest diameter the ceiling height allows, blades at the lowest permitted height
     function heightLimit(HSP, security, large) {
-        if (large) return Math.min((HSP - LARGE_SECURITY) / MOUNT_MIN, HSP / (0.8 + MOUNT_MIN));
+        if (large) return Math.min((HSP - Math.max(LARGE_SECURITY, security)) / MOUNT_MIN, HSP / (0.8 + MOUNT_MIN));
         return Math.min((HSP - security) / MOUNT_MIN, LARGE_D - 0.001);
     }
 
     // Rules 7 and 8: where to put the blades for a given diameter
     function resolveMounting(D, HSP, security) {
         const large = isLarge(D);
-        const securityHeight = large ? LARGE_SECURITY : security;
-        const hPalesMin = large ? Math.max(LARGE_SECURITY, 0.8 * D) : security;
+        const securityHeight = large ? Math.max(LARGE_SECURITY, security) : security;
+        const hPalesMin = large ? Math.max(securityHeight, 0.8 * D) : security;
         const hPalesMax = 2 * D;
         const hMontageMinAllowed = MOUNT_MIN * D;
 
         let hMontage;
         let mountingType;
-        let mountingFactor;
         let longRod = false;
 
         if (HSP + EPSILON < hPalesMin + hMontageMinAllowed) {
             hMontage = Math.min(hMontageMinAllowed, HSP);
             mountingType = 'Non conforme';
-            mountingFactor = null;
         } else if (HSP - MOUNT_STANDARD * D + EPSILON >= hPalesMin) {
             // Under a high ceiling, a longer rod brings the blades down to 2 D (never below the safety height)
             const highest = Math.max(hPalesMax, hPalesMin);
             hMontage = Math.max(MOUNT_STANDARD * D, HSP - highest);
             longRod = hMontage > MOUNT_STANDARD * D + 0.01;
             mountingType = 'Standard';
-            mountingFactor = 1;
         } else {
             hMontage = HSP - hPalesMin;
             mountingType = 'Low-profile';
-            mountingFactor = 0.85;
         }
 
         const hPales = HSP - hMontage;
@@ -98,7 +95,6 @@
             hMontageMinAllowed,
             hMontageOk: hMontage + EPSILON >= hMontageMinAllowed,
             mountingType,
-            mountingFactor,
             longRod,
             securityHeight,
         };
@@ -215,7 +211,10 @@
         if (context.userDiameterCm) return viableConfigs(context, isLarge(context.userDiameterCm / 100));
         const small = viableConfigs(context, false);
         const wantsLarge = context.usageKey === 'sport' && context.L * context.W >= LARGE_FAN_AREA;
-        return small.length && !wantsLarge ? small : small.concat(viableConfigs(context, true));
+        // Whatever the number of fans asked for, the room alone decides whether large fans are considered
+        const smallFits = small.length
+            || (context.targetFanCount && viableConfigs({ ...context, targetFanCount: null }, false).length);
+        return smallFits && !wantsLarge ? small : small.concat(viableConfigs(context, true));
     }
 
     const best = (configs) => configs.reduce((a, b) => (!a || b.score > a.score ? b : a), null);
@@ -262,6 +261,8 @@
         const minHeight = context.security + MOUNT_MIN * SMALL_MIN_D;
         if (context.HSP + EPSILON < minHeight) return { code: 'ceiling', minHeight };
         if (context.W < MIN_CELL) return { code: 'narrow', minWidth: MIN_CELL };
+        if (context.userDiameterCm) return { code: 'diameter' };
+        if (context.targetFanCount) return { code: 'count' };
         // Even cut into 12 cells, the largest diameter allowed covers too little
         const smallest = SMALL_MIN_D / FCC_MAX;
         if (context.L * context.W > smallest * smallest * 4) return { code: 'large', maxFans: MAX_FANS };
