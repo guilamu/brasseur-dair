@@ -1013,6 +1013,14 @@ function drawPlanView(r) {
         ctx.arc(cx, cy, 3, 0, Math.PI * 2);
         ctx.fillStyle = failedConstraintIds.has('fcc') ? C.red : C.fanDot;
         ctx.fill();
+
+        // Number used in the installation table, under the circle
+        if (r.numFans > 1) {
+            ctx.fillStyle = C.dimColor;
+            ctx.font = '600 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(idx + 1), cx, cy + radius + 14);
+        }
     });
 
     // ── Dimension annotations ──
