@@ -238,3 +238,67 @@ test('with a chosen diameter, only fans of nearly the same size are listed', () 
     for (const { fan } of models) assert.ok(Math.abs(fan.diam - 120) <= 12, `${fan.diam} cm`);
     assert.equal(Moteur.compatibleFans(Moteur.calculate(2, 2, 2.5, 'sejour', 50)).length, 0);
 });
+
+test('classrooms: as many fans as the BRISE guide, Paris and French Polynesia ask for', () => {
+    // [length, width, height, number of fans in the document, largest diameter it gives]
+    const documents = [
+        [7, 7, 3, 4, 150], [8, 6.25, 3, 4, 150], [10, 7, 3, 6, 160], [9, 7, 3, 6, 160], [12.5, 8, 3, 8, 160],
+        [8.5, 6.5, 3, 4, 152],
+    ];
+    for (const [length, width, height, fans, largest] of documents) {
+        const r = Moteur.calculate(length, width, height, 'scolaire');
+        assert.equal(r.numFans, fans, `${length} x ${width} m`);
+        assert.ok(r.dCm >= 125 && r.dCm <= largest, `${length} x ${width} m: ${r.dCm} cm`);
+    }
+    // French Polynesia: at least 4 fans of 120 cm in 60 m²
+    const r = Moteur.calculate(10, 6, 2.65, 'scolaire');
+    assert.ok(r.numFans >= 4 && r.dCm >= 120);
+});
+
+test('schools: 15 m² per fan at most, centers 2 D apart at least; other usages keep 2.5 D', () => {
+    for (let length = 3; length <= 14; length += 0.5) {
+        for (let width = 3; width <= Math.min(length, 12); width += 0.5) {
+            for (const option of Moteur.listOptions(length, width, 3, 'scolaire')) {
+                assert.ok(option.cellArea <= 15 + 1e-9, `${length} x ${width} m, ${option.numFans} fans`);
+                if (option.interDist !== null) assert.ok(option.interDist >= 2 * option.D - 1e-9);
+            }
+            for (const option of Moteur.listOptions(length, width, 3, 'bureau')) {
+                assert.ok(option.areaOk && option.maxArea === null);
+                if (option.interDist !== null) assert.ok(option.interDist >= 2.5 * option.D - 1e-9);
+            }
+        }
+    }
+});
+
+test('schools: when 15 m² per fan is out of reach, the closest layout is kept and flagged', () => {
+    const hall = Moteur.calculate(20, 12.5, 3, 'scolaire');
+    assert.equal(hall.numFans, Moteur.MAX_FANS);
+    assert.equal(hall.areaOk, false);
+    const chosen = Moteur.calculate(8, 6.25, 3, 'scolaire', 160);
+    assert.equal(chosen.numFans, 2);
+    assert.equal(chosen.areaOk, false);
+});
+
+test('schools: a number of fans over the area limit can still be asked for, and is flagged', () => {
+    assert.ok(!Moteur.listOptions(8, 6.25, 3, 'scolaire', 140).some(o => o.numFans === 2));
+    const r = Moteur.calculate(8, 6.25, 3, 'scolaire', 140, { targetFanCount: 2 });
+    assert.equal(r.failures, 0);
+    assert.equal(r.areaOk, false);
+    assert.ok(r.vReach > 0);
+});
+
+test('schools: the diagnostic also prefers layouts within the area limit', () => {
+    for (const [length, width, height, diameter] of [[5, 4, 2.5, 120], [4.5, 4.5, 2.5, 110]]) {
+        const r = Moteur.calculateDiagnostic(length, width, height, 'scolaire', diameter);
+        assert.ok(r.isDiagnostic && r.failures > 0);
+        assert.ok(r.areaOk, `${length} x ${width} m: ${r.numFans} fans`);
+    }
+});
+
+test('schools: very large fans keep the ordinary rules', () => {
+    const r = Moteur.calculate(15, 12, 6, 'scolaire', 230);
+    assert.ok(r.large && r.areaOk);
+    assert.equal(r.maxArea, null);
+    assert.equal(r.spacing, Moteur.SPACING);
+    if (r.interDist !== null) assert.ok(r.interDist >= 2.5 * r.D - 1e-9);
+});

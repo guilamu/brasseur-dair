@@ -1373,6 +1373,30 @@ canvas {
 
 /* --- Responsive --- */
 
+/* --- Theme Toggle Button --- */
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 1.15rem;
+    transition: background var(--transition-fast), color var(--transition-fast),
+                transform var(--transition-fast), box-shadow var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    transform: scale(1.08);
+}
+
 @media (max-width: 960px) {
     #app-main {
         grid-template-columns: minmax(0, 1fr);
@@ -1580,6 +1604,14 @@ canvas {
     background-clip: text;
 }
 
+[data-theme="light"] .tooltip-term {
+    border-bottom-color: rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="light"] .diameter-ideal-unit {
+    color: var(--accent-dim);
+}
+
 [data-theme="light"] .tooltip-term::after {
     background: rgba(255, 255, 255, 0.97);
     border-color: rgba(0, 0, 0, 0.12);
@@ -1615,30 +1647,6 @@ canvas {
 
 [data-theme="light"] .diameter-slider::-moz-range-track {
     background: linear-gradient(90deg, rgba(34, 181, 115, 0.2), rgba(34, 181, 115, 0.4));
-}
-
-/* --- Theme Toggle Button --- */
-.theme-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    cursor: pointer;
-    color: var(--text-secondary);
-    font-size: 1.15rem;
-    transition: background var(--transition-fast), color var(--transition-fast),
-                transform var(--transition-fast), box-shadow var(--transition-fast);
-    flex-shrink: 0;
-}
-
-.theme-toggle:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-primary);
-    transform: scale(1.08);
 }
 
 [data-theme="light"] .theme-toggle {
@@ -1775,6 +1783,12 @@ canvas {
         background: none !important;
         box-shadow: none;
         backdrop-filter: none;
+    }
+
+    /* A gradient title is invisible when the browser leaves backgrounds out */
+    .logo-area h1 {
+        background: none !important;
+        -webkit-text-fill-color: currentColor !important;
     }
 
     #app-main {

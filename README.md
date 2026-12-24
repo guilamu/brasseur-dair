@@ -34,10 +34,13 @@ Important : ce projet est une implémentation indépendante. Il ne constitue pas
 | Facteur de couverture (diamètre / racine carrée de la surface de la zone) | de 0,2 à 0,4 |
 | Forme de la zone de chaque brasseur | la plus carrée possible |
 | Du centre du brasseur au mur | plus que le diamètre |
-| D'un centre à l'autre | plus de 2,5 fois le diamètre |
+| D'un centre à l'autre | plus de 2,5 fois le diamètre (2 fois dans les écoles) |
+| Surface par brasseur, dans les écoles | 15 m² au plus, avec un avis quand c'est impossible |
 | Du plafond aux pales | 0,35 fois le diamètre, 0,25 au minimum |
-| Du sol aux pales, diamètre de moins de 2,13 m | 2,13 m au minimum, 2 fois le diamètre au plus |
+| Du sol aux pales, diamètre de moins de 2,13 m | 2,13 m au minimum (2,30 m d'office pour les bureaux et les écoles), 2 fois le diamètre au plus |
 | Du sol aux pales, diamètre de 2,13 m et plus | 3,05 m au minimum, de 0,8 à 2 fois le diamètre |
+
+Les deux règles propres aux écoles ne concernent pas les brasseurs de 2,13 m et plus.
 
 Parmi les implantations possibles, l'application préfère le plus grand diamètre, puis les zones les plus carrées. Le rapport classe ces critères sans les pondérer : les poids utilisés dans `moteur.js` sont un choix de cette application.
 
@@ -102,7 +105,9 @@ Cette application s'appuie principalement sur les publications ADEME suivantes :
 Sources de travail complémentaires utilisées pour cette application :
 
 - le support de formation SURYA Ingénierie autour du confort thermique et des brasseurs d'air, notamment `Qu'est-ce que le confort ? Comment le brasseur améliore le confort ressenti` ;
-- les prescriptions de pose des brasseurs d'air dans les écoles de Paris, qui reprennent le guide BRISE, pour la fiche de pose.
+- la [fiche de la Ville de Paris](https://passerelle-ecologique.paris/wp-content/uploads/2026/05/Fiche-conception-calepinage-et-pose-Brasseurs-dair.pdf) sur les brasseurs d'air dans les salles de classe, qui reprend le guide BRISE, pour la fiche de pose et l'écart entre brasseurs dans les écoles ;
+- la [fiche d'application de la réglementation énergétique de Polynésie française](https://www.service-public.pf/sde/wp-content/uploads/sites/15/2023/06/Fiche-07-Brasseurs-dair.pdf), pour la surface par brasseur dans les écoles ;
+- le [guide BRISE](https://www.guide-brise.org), pour la hauteur minimale de 2,30 m et la vérification des salles de classe.
 
 ## Positionnement du projet
 
@@ -127,6 +132,14 @@ Consulter le fichier [LICENSE](LICENSE) pour le texte complet de la licence.
 Cette licence est cohérente avec un projet open source destiné à être diffusé largement, y compris lorsqu'il est utilisé au travers d'un service en ligne.
 
 ## Historique
+
+### [0.10.1] - 2026-12-24
+
+- Écoles : un brasseur pour 15 m² au plus, et deux brasseurs voisins acceptés à 2 fois leur diamètre. Le calcul conseillait souvent trop peu de brasseurs, par exemple un seul pour une salle de classe de 50 m², là où le guide BRISE en demande quatre.
+- Avis affiché quand aucune implantation ne respecte ces 15 m².
+- Fiche imprimée : le titre reste visible quand le navigateur n'imprime pas les arrière-plans.
+- Thème clair et mobile : unité du diamètre plus lisible, bouton de thème à la taille des autres.
+- Tests automatiques sur les exemples de salles de classe des guides.
 
 ### [0.10.0] - 2026-12-24
 

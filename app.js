@@ -27,6 +27,14 @@ const formatArea = (squareMeters) => isImperial()
     ? `${formatNumber(squareMeters * FEET * FEET, 0)} sq ft`
     : `${formatNumber(squareMeters, 1, 0)} m²`;
 
+// An area over its limit must not be rounded down to that limit
+function formatAreaOver(squareMeters, limit) {
+    if (formatArea(squareMeters) !== formatArea(limit)) return formatArea(squareMeters);
+    return isImperial()
+        ? `${formatNumber(Math.ceil(squareMeters * FEET * FEET), 0)} sq ft`
+        : `${formatNumber(Math.ceil(squareMeters * 10) / 10, 1)} m²`;
+}
+
 const formatHeight = (meters) => isImperial()
     ? `${formatNumber(meters * FEET, 1)} ft`
     : `${formatNumber(meters * 100, 0)} cm`;
@@ -148,6 +156,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const count = number('n');
         if (Number.isInteger(count) && count >= 1 && count <= window.Moteur.MAX_FANS) state.count = count;
+        updateSecurityOptions();
+        restoreSlider();
+    }
+
+    // A link may hold a layout reached with the slider, which the list for its diameter leaves out
+    function restoreSlider() {
+        if (state.count === null || state.diameter === null) return;
+        const args = [state.length, state.width, state.height, usageSelect.value, state.diameter * 100];
+        const securityHeight = Number(securitySelect.value) / 100;
+        if (window.Moteur.listOptions(...args, { securityHeight }).some(o => o.numFans === state.count)) return;
+        if (!window.Moteur.calculate(...args, { securityHeight, targetFanCount: state.count }).error) state.sliderCount = state.count;
     }
 
     // Keeps the address bar on the calculation shown, so that it can be bookmarked or reloaded
@@ -274,7 +293,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!recommended) {
             fanCountHint.textContent = result ? t('fan_count_hint_none') : '';
         } else if (result.numFans === recommended.numFans) {
-            fanCountHint.textContent = t('fan_count_hint_auto');
+            fanCountHint.textContent = !result.areaOk ? t('fan_count_hint_area', formatArea(result.maxArea))
+                : [t('fan_count_hint_auto'), result.maxArea && options[0].numFans > 1 && t('fan_count_hint_school', formatArea(result.maxArea))].filter(Boolean).join(' ');
         } else {
             fanCountHint.textContent = t(state.diameter === null || state.sliderCount !== null ? 'fan_count_hint_chosen' : 'fan_count_hint_chosen_diameter', recommended.numFans)
                 + (result.ffOk ? '' : ` ${t('fan_count_warning_ff', formatNumber(result.ffCell))}`);
@@ -311,20 +331,27 @@ document.addEventListener('DOMContentLoaded', () => {
         const usage = usageSelect.value;
         const diameterCm = state.diameter === null ? null : state.diameter * 100;
         const securityHeight = Number(securitySelect.value) / 100;
-        const listOptions = (diameter) => window.Moteur.listOptions(length, width, height, usage, diameter, { securityHeight });
+        const sliding = state.sliderCount !== null;
         // The slider only changes the diameter of the layout on screen: the other layouts stay on offer
-        const options = listOptions(state.sliderCount === null ? diameterCm : null);
+        const options = window.Moteur.listOptions(length, width, height, usage, sliding ? null : diameterCm, { securityHeight });
 
         // The number chosen earlier may not suit the new room any more
-        if (state.count !== null && (options.length || roomChanged) && !options.some(o => o.numFans === state.count)) state.count = null;
+        if (!sliding && state.count !== null && (options.length || roomChanged) && !options.some(o => o.numFans === state.count)) state.count = null;
 
         const count = state.sliderCount ?? state.count;
-        const candidates = state.sliderCount === null ? options : listOptions(diameterCm);
-        let result = candidates.find(o => count === null ? o.recommended : o.numFans === count);
-        if (!result) {
+        let result = sliding
+            ? window.Moteur.calculate(length, width, height, usage, diameterCm, { securityHeight, targetFanCount: count })
+            : options.find(o => count === null ? o.recommended : o.numFans === count);
+        if (!result || result.error) {
             result = diameterCm
                 ? window.Moteur.calculateDiagnostic(length, width, height, usage, diameterCm, { securityHeight, targetFanCount: count })
                 : window.Moteur.calculate(length, width, height, usage, null, { securityHeight });
+        }
+        // The layout on the slider may be missing from the list, in a school with too few fans: it is then a choice
+        if (sliding && !result.error && !result.isDiagnostic && !options.some(o => o.numFans === count)) {
+            options.push(result);
+            options.sort((a, b) => a.numFans - b.numFans);
+            state.count = count;
         }
         if (result.error) {
             updateFanCount([], null);
@@ -709,7 +736,7 @@ function displayResults(r) {
     byId('constraints-list').innerHTML = checks.map(c => `
         <li class="constraint-item ${c.status}">
             <span class="constraint-icon" role="img" aria-label="${escapeHtml(t(`status_${c.status}`))}">${{ pass: '✅', warn: '⚠️', fail: '❌' }[c.status]}</span>
-            <span class="constraint-label">${escapeHtml(t(c.labelKey))} <span class="constraint-detail">${escapeHtml(c.detail)}</span></span>
+            <span class="constraint-label">${escapeHtml(t(c.labelKey, ...(c.labelArgs || [])))} <span class="constraint-detail">${escapeHtml(c.detail)}</span></span>
             <span class="constraint-value">${escapeHtml(c.value)}</span>
         </li>`).join('');
     if (hasFailures) byId('constraints-section').open = true;
@@ -750,12 +777,14 @@ function describeRod(r) {
     return t(r.longRod ? 'rod_extra' : 'rod_optional', formatRod(r.extraRod, r.maxExtraRod));
 }
 
-// One sentence under the cards when the result needs a warning
+// What to say under the cards when the result needs a warning
 function describeNotice(r, hasFailures) {
     if (hasFailures) return t('notice_failures');
-    if (r.vReach === null) return t(r.large ? 'notice_large' : 'notice_untested');
-    if (!r.targetReached) return t('notice_target', formatSpeed(r.vReach), formatSpeed(r.usage.vMin));
-    return null;
+    return [
+        r.areaOk ? '' : t('notice_area', formatAreaOver(r.cellArea, r.maxArea), formatArea(r.maxArea)),
+        r.vReach === null ? t(r.large ? 'notice_large' : 'notice_untested') : '',
+        r.targetReached === false ? t('notice_target', formatSpeed(r.vReach), formatSpeed(r.usage.vMin)) : '',
+    ].filter(Boolean).join(' ');
 }
 
 function buildExplanation(r) {
@@ -773,6 +802,7 @@ function buildExplanation(r) {
             formatLength(r.cellL), formatLength(r.cellW), formFactor, formatNumber(r.ffCell), formatNumber(roomFF));
     if (!r.ffOk) cells += ` ${t('explanation_elongated')}`;
     paragraphs.push(cells);
+    if (r.maxArea) paragraphs.push(t('explanation_school', formatArea(r.maxArea), formatNumber(r.spacing, 1, 0), formatNumber(window.Moteur.SPACING, 1)));
 
     const first = r.fanPositions[0];
     paragraphs.push(r.numFans === 1
@@ -824,6 +854,7 @@ function buildConstraintChecks(r) {
     const compare = (value, limit, ok, format) => `${format(value)} ${ok ? '≥' : '<'} ${format(limit)}`;
     const status = (ok) => ok ? 'pass' : 'fail';
     const factor = (value) => formatNumber(value, 2);
+    const preferred = window.Moteur.SPACING;
 
     const blades = { status: status(r.hPalesOk), detail: `≥ ${formatHeight(r.hPalesMin)}` };
     if (r.hPalesOk && r.bladesTooHigh) {
@@ -848,9 +879,14 @@ function buildConstraintChecks(r) {
             value: compare(r.distWall, r.D, r.wallOk, formatHeight), detail: '',
         },
         {
-            id: 'inter', labelKey: 'constraint_inter', status: status(r.interOk),
-            value: r.interDist === null ? t('constraint_na_single') : compare(r.interDist, 2.5 * r.D, r.interOk, formatHeight), detail: '',
+            id: 'inter', labelKey: 'constraint_inter', labelArgs: [formatNumber(r.spacing, 1, 0)], status: status(r.interOk),
+            value: r.interDist === null ? t('constraint_na_single') : compare(r.interDist, r.spacing * r.D, r.interOk, formatHeight),
+            detail: r.interOk && r.interDist !== null && r.interDist < preferred * r.D - 1e-6 ? t('detail_spacing', formatNumber(preferred, 1)) : '',
         },
+        ...(r.maxArea ? [{
+            id: 'area', labelKey: 'constraint_area', status: r.areaOk ? 'pass' : 'warn',
+            value: r.areaOk ? formatArea(r.cellArea) : formatAreaOver(r.cellArea, r.maxArea), detail: `≤ ${formatArea(r.maxArea)}`,
+        }] : []),
         {
             id: 'mounting', labelKey: 'constraint_mounting', status: status(r.hMontageOk),
             value: formatHeight(r.hMontage), detail: `≥ ${formatHeight(r.hMontageMinAllowed)}`,
