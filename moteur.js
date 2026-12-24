@@ -269,15 +269,26 @@
         return { code: 'small', minSize: SMALL_MIN_D / FCC_MAX };
     }
 
+    // Diameters a tested fan may have in a layout. Once a diameter is chosen, only its neighbours are of interest.
+    function suitableSizes(config) {
+        const chosen = config.manualDiameterCm ? config.D : null;
+        return {
+            min: chosen ? Math.max(config.dMinFCC, 0.9 * chosen) : config.dMinFCC,
+            max: chosen ? Math.min(config.dMaxGeo, 1.1 * chosen) : config.dMaxGeo,
+        };
+    }
+
     // Tested fans whose diameter suits a layout, whatever the ceiling height
     function fansOfSuitableSize(config) {
+        const { min, max } = suitableSizes(config);
         return Brasse2.FANS.filter(fan => fan.diam && fan.dist !== null && Brasse2.settings(fan).length
-            && fan.diam / 100 + EPSILON >= config.dMinFCC && fan.diam / 100 - EPSILON <= config.dMaxGeo);
+            && fan.diam / 100 + EPSILON >= min && fan.diam / 100 - EPSILON <= max);
     }
 
     // Among them, those whose blades stay above the minimum height with the rod they were tested with.
     // First the ones that reach the target speed, quietest first.
-    function compatibleFans(config, bladesMin = config.hPalesMin) {
+    function compatibleFans(config) {
+        const bladesMin = config.hPalesMin;
         return fansOfSuitableSize(config)
             .filter(fan => config.HSP - fan.dist + EPSILON >= bladesMin)
             .map(fan => {
@@ -330,6 +341,6 @@
     return {
         EPSILON, USAGE_DATA, FCC_MIN, FCC_MAX, FF_LIMIT, LARGE_D, SMALL_MIN_D, SMALL_MAX_D,
         SECURITY_BRASSE, SECURITY_BRISE, MAX_FANS,
-        calculate, calculateDiagnostic, listOptions, compatibleFans, fansOfSuitableSize, resolveMounting, floorCm, ceilCm,
+        calculate, calculateDiagnostic, listOptions, compatibleFans, fansOfSuitableSize, suitableSizes, resolveMounting, floorCm, ceilCm,
     };
 });

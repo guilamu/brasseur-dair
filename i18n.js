@@ -140,7 +140,7 @@ window.I18n = {
             "canvas_floor": "Sol",
             "canvas_security": "Sécurité",
             "canvas_hsp": "H",
-            "canvas_mounting_prefix": "Montage ",
+            "canvas_mounting": "Montage {0}",
 
             // Limits descriptions
             "limit_surface_size": "la taille de la surface à ventiler",
@@ -222,6 +222,9 @@ window.I18n = {
             "explanation_too_high": "La hauteur minimale empêche de descendre sous {0} (2 fois le diamètre) : l'air arrivera un peu affaibli.",
 
             // Tested fans, rod length and noise
+            "models_fit_one_near": "1 modèle testé par BRASSE II, de diamètre proche de celui choisi (à 10 % près), convient à cette implantation.",
+            "models_fit_many_near": "{0} modèles testés par BRASSE II, de diamètre proche de celui choisi (à 10 % près), conviennent à cette implantation.",
+            "models_none_large": "BRASSE II n'a pas testé de très grands modèles : les essais vont de {0} à {1} de diamètre.",
             "models_fit_one": "1 modèle testé par BRASSE II convient à cette implantation.",
             "models_fit_many": "{0} modèles testés par BRASSE II conviennent à cette implantation.",
             "models_single_reaches": "Il atteint la vitesse visée ({0}) ; les valeurs sont celles du plus petit réglage qui y arrive.",
@@ -229,7 +232,7 @@ window.I18n = {
             "models_reach_none": "Aucun n'atteint la vitesse visée ({0}) : les plus rapides sont en tête, à leur réglage maximal.",
             "models_reach_one": "Un seul atteint la vitesse visée ({0}) : il est en tête, au plus petit réglage qui y arrive.",
             "models_reach_many": "{1} atteignent la vitesse visée ({0}) : les plus silencieux à cette vitesse sont en tête, au plus petit réglage qui y arrive.",
-            "models_none_diameter": "Aucun modèle testé par BRASSE II n'a la taille voulue : les essais vont de {0} à {1} de diamètre.",
+            "models_none_diameter": "Aucun modèle testé par BRASSE II ne mesure entre {0} et {1}. Les essais vont de {2} à {3} de diamètre.",
             "models_none_height": "Aucun modèle testé par BRASSE II ne convient : le plafond est trop bas pour leur tige. Cherchez un modèle dont les pales sont à {0} au plus du plafond.",
             "models_drop": "testé à {0}",
             "models_title": "Modèles testés qui conviennent",
@@ -499,7 +502,7 @@ window.I18n = {
             "comparatif_title": "Ceiling Fan Comparison — BRASSE II Project (2025)",
             "comparatif_desc": "Comparative table of the 48 ceiling fans tested in the BRASSE II project. Filter by brand, diameter, noise, and performance.",
             "comparatif_hero_title": "Characteristics of Ceiling Fans — BRASSE II Project",
-            "comparatif_hero_desc": "Data extracted from the annexes (pages 59-72) of the report <em>\"Ceiling fans: a solution for sobriety and efficiency — Market characterization and performance evaluation\"</em>, June 2025. &mdash; 48 configurations tested (section 9.1 airflow + section 9.2 acoustics).",
+            "comparatif_hero_desc": "Data extracted from the annexes (pages 59-72) of the report <em>\"Ceiling fans: a frugal and efficient solution — Market characterization and performance evaluation\"</em>, June 2025. &mdash; 48 configurations tested (section 9.1 airflow + section 9.2 acoustics).",
             "comparatif_filters": "Filters",
             "comparatif_label_id": "ID (search)",
             "comparatif_label_brand": "Brand",
@@ -554,7 +557,7 @@ window.I18n = {
             "label_activity": "Activity Type",
             "usage_chambre": "🛏️ Bedroom / Rest",
             "usage_sejour": "🛋️ Living Room / Light Activities",
-            "usage_bureau": "💼 Office / Tertiary",
+            "usage_bureau": "💼 Office / Commercial",
             "usage_scolaire": "🏫 School / Education",
             "usage_sport": "🏃 Sports / Intense Activities",
             "fan_count_group": "Number of Fans",
@@ -585,7 +588,7 @@ window.I18n = {
 
             // Footer
             "footer_intro": "This independent application is based on ADEME publications from the BRASSE program.",
-            "footer_sources_brasse1": "BRASSE, Ceiling fans, a solution for sobriety and efficiency",
+            "footer_sources_brasse1": "BRASSE, Ceiling fans, a frugal and efficient solution",
             "footer_sources_brasse1_credits": "Credits: Envirobat BDM, Surya Consultants, ISEA Projects, ADEME.",
             "footer_sources_brasse2": "BRASSE II: Database of performances for 50 bladed ceiling fans",
             "footer_sources_brasse2_credits": "Credits: Surya Consultants, LASA.",
@@ -621,7 +624,7 @@ window.I18n = {
             "canvas_floor": "Floor",
             "canvas_security": "Safety",
             "canvas_hsp": "H",
-            "canvas_mounting_prefix": "Mounting ",
+            "canvas_mounting": "{0} mounting",
 
             // Limits descriptions
             "limit_surface_size": "the size of the area to ventilate",
@@ -703,6 +706,9 @@ window.I18n = {
             "explanation_too_high": "The minimum height prevents going below {0} (twice the diameter): the air will arrive slightly weakened.",
 
             // Tested fans, rod length and noise
+            "models_fit_one_near": "1 fan tested by BRASSE II, close to the chosen diameter (within 10%), suits this layout.",
+            "models_fit_many_near": "{0} fans tested by BRASSE II, close to the chosen diameter (within 10%), suit this layout.",
+            "models_none_large": "BRASSE II did not test very large fans: the tests cover diameters from {0} to {1}.",
             "models_fit_one": "1 fan tested by BRASSE II suits this layout.",
             "models_fit_many": "{0} fans tested by BRASSE II suit this layout.",
             "models_single_reaches": "It reaches the target speed ({0}); the values are for the lowest setting that does.",
@@ -710,7 +716,7 @@ window.I18n = {
             "models_reach_none": "None reaches the target speed ({0}): the fastest come first, at their highest setting.",
             "models_reach_one": "Only one reaches the target speed ({0}): it comes first, at the lowest setting that does.",
             "models_reach_many": "{1} reach the target speed ({0}): the quietest at that speed come first, at the lowest setting that does.",
-            "models_none_diameter": "No fan tested by BRASSE II is the right size: the tests cover diameters from {0} to {1}.",
+            "models_none_diameter": "No fan tested by BRASSE II measures between {0} and {1}. The tests cover diameters from {2} to {3}.",
             "models_none_height": "No fan tested by BRASSE II is suitable: the ceiling is too low for their rods. Look for a fan whose blades are no more than {0} below the ceiling.",
             "models_drop": "tested at {0}",
             "models_title": "Tested fans that suit this layout",
@@ -728,7 +734,7 @@ window.I18n = {
             "models_rod_extra": "+ {0} approx.",
             "models_more": "Show all {0} models",
             "models_less": "Show fewer models",
-            "models_note": "Noise is the sound power level of the fan (LwA), measured in a laboratory: the level heard in the room is usually lower. BRASSE II measured air speed at the first and last settings; in between, it is estimated from the rotation speed. The figure under the rod is the distance between the ceiling and the blades during the test: a shorter rod gives less air. Check that the model is still on sale.",
+            "models_note": "Noise is the sound power level of the fan (LwA), measured in a laboratory: the level heard in the room is usually lower. BRASSE II measured air speed at the first and last settings; in between, it is estimated from the rotation speed. The value shown under the rod is the distance between the ceiling and the blades during the test: a shorter rod gives less air. Check that the model is still available.",
             "metric_rod": "Rod extension",
             "rod_ask": "ask the manufacturer",
             "rod_optional": "{0} advised",
@@ -786,7 +792,7 @@ window.I18n = {
 
             // ==================== GIVONI PAGE ====================
             "givoni_title": "Understanding the Ceiling Fan: The Givoni Diagram",
-            "givoni_desc": "Discover the interactive Givoni bioclimatic diagram. Understand how a ceiling fan improves thermal comfort in a sober and sustainable way in both summer and winter.",
+            "givoni_desc": "Discover the interactive Givoni bioclimatic diagram. Understand how a ceiling fan improves thermal comfort in an energy-frugal and sustainable way in both summer and winter.",
             "givoni_hero_title": "Why does moving warm air bring comfort?",
             "givoni_hero_desc": "Unlike air conditioning which cools the overall temperature of a room at high energy costs, a ceiling fan acts directly on the human body. The <strong>Givoni Diagram</strong> scientifically demonstrates this principle: by increasing the air speed, we extend the natural thermal comfort zone by several degrees, for a tiny electrical consumption.",
             
@@ -826,7 +832,7 @@ window.I18n = {
 
             // Tab 2: Energy & Costs contents
             "energy_title1": "The incredible energy efficiency of motion",
-            "energy_desc1": "Thermodynamically, changing the overall temperature of thousands of cubic meters of air requires a massive amount of energy (involving a compressor and cooling cycle). Moving that same volume to cool only the bodies is infinitely more sober.",
+            "energy_desc1": "Thermodynamically, changing the overall temperature of thousands of cubic meters of air requires a massive amount of energy (involving a compressor and cooling cycle). Moving that same air to cool only the people takes far less energy.",
             "energy_stat_ratio_num": "15x to 40x",
             "energy_stat_ratio_label": "Less energy than AC",
             "energy_stat_power_num": "15 to 35 W",
@@ -852,13 +858,13 @@ window.I18n = {
             // Tab 3: AC Coupling contents
             "couplage_title1": "AC + Fan: The winning thermodynamic alliance",
             "couplage_desc1": "In humid tropical zones or during extreme heatwaves, ventilation alone may not suffice to reach the comfort zone. The ideal solution is not running the AC at full blast, but adopting a <strong>coupled operation</strong>.",
-            "couplage_title2": "Raise the setpoint to divide bills",
+            "couplage_title2": "Raise the setpoint to cut your bills",
             "couplage_desc2": "By running a ceiling fan simultaneously, the 2°C to 3°C cooling sensation allows you to set your air conditioning thermostat to <strong>27°C instead of 25°C</strong> (or 28°C instead of 26°C).<br><br>In building physics, <strong>each additional degree on the AC setpoint reduces energy consumption by 7% to 10%</strong>.",
             "couplage_title3": "Dynamic Thermal Simulation Results (ADEME - BRASSE)",
             "couplage_subtitle3": "Studies in Pointe-à-Pitre (Guadeloupe)",
             "couplage_desc3": "Dynamic thermal simulations (DTS) conducted within the public BRASSE program proved the effectiveness of this coupling:",
             "couplage_li1": "<strong>Case No. 1 (Bedroom):</strong> Coupling (AC set at 27°C + ceiling fan) reduces the annual AC bill by <strong>27%</strong> compared to AC alone set at 25°C. Fan consumption accounts for only 7% of the total.",
-            "couplage_li2": "<strong>Case No. 2 (Tertiary Office):</strong> Raising the setpoint to 27°C with the fan generates <strong>20% energy savings</strong> over the year. The ceiling fan represents only 4% of office consumption.",
+            "couplage_li2": "<strong>Case No. 2 (Office Building):</strong> Raising the setpoint to 27°C with the fan generates <strong>20% energy savings</strong> over the year. The ceiling fan represents only 4% of office consumption.",
 
             // Tab 4: Seasons contents
             "saisons_title1": "Summer mode: Direct comfort by vertical flow",
@@ -913,7 +919,7 @@ window.I18n = {
 
             "zone_evaporative_name": "Evaporative Cooling",
             "zone_evaporative_statusText": "Adiabatic cooling",
-            "zone_evaporative_desc": "Extremely hot and very dry climate. Adding moisture to the air (by misting or an evaporative cooler) absorbs calories through water's phase transition, dropping air temperature by several degrees.",
+            "zone_evaporative_desc": "Extremely hot and very dry climate. Adding moisture to the air (by misting or an evaporative cooler) absorbs heat as the water evaporates, dropping air temperature by several degrees.",
             "zone_evaporative_action": "💦 Optimal solution: Misting or adiabatic cooling.",
             "zone_evaporative_fanLabel": "Ceiling fan support",
             "zone_evaporative_fanDesc": "Helps distribute the air cooled by evaporation.",
@@ -965,7 +971,7 @@ window.I18n = {
             "energy_table_th_ac_imp": "Air Conditioner (130 sq ft Bedroom)",
             "couplage_desc2_imp": "By running a ceiling fan simultaneously, the 3.6°F to 5.4°F cooling sensation allows you to set your air conditioning thermostat to <strong>81°F instead of 77°F</strong> (or 82°F instead of 79°F).<br><br>In building physics, <strong>raising the AC setpoint by 1°C, or 1.8°F, reduces energy consumption by 7% to 10%</strong>.",
             "couplage_li1_imp": "<strong>Case No. 1 (Bedroom):</strong> Coupling (AC set at 81°F + ceiling fan) reduces the annual AC bill by <strong>27%</strong> compared to AC alone set at 77°F. Fan consumption accounts for only 7% of the total.",
-            "couplage_li2_imp": "<strong>Case No. 2 (Tertiary Office):</strong> Raising the setpoint to 81°F with the fan generates <strong>20% energy savings</strong> over the year. The ceiling fan represents only 4% of office consumption.",
+            "couplage_li2_imp": "<strong>Case No. 2 (Office Building):</strong> Raising the setpoint to 81°F with the fan generates <strong>20% energy savings</strong> over the year. The ceiling fan represents only 4% of office consumption.",
             "saisons_desc2_imp": "It is an inescapable physical law: warm air (which is lighter) rises by natural convection and accumulates under the ceiling. In a high-ceilinged room, the temperature gap can reach 9°F to 18°F between the floor and the ceiling (a massive waste of energy!).<br><br>In winter, the ceiling fan is used for <strong>destratification</strong>:"
         }
     },

@@ -137,8 +137,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const number = (name) => params.has(name) && params.get(name) !== '' ? Number(params.get(name)) : NaN;
         for (const [name, key, scale] of [['l', 'length', 1], ['w', 'width', 1], ['h', 'height', 1], ['d', 'diameter', 100]]) {
             const value = number(name) / scale;
-            // Sizes typed in feet are accepted up to half a step outside the bounds
-            if (value >= LIMITS[key].min - 0.016 && value <= LIMITS[key].max + 0.016) state[key] = value;
+            const { min, max } = LIMITS[key];
+            // Sizes typed in feet may be up to half a step outside the bounds: bring them back in
+            if (value >= min - 0.016 && value <= max + 0.016) state[key] = Math.min(max, Math.max(min, value));
         }
         if (Object.hasOwn(USAGE_DATA, params.get('u') ?? '')) usageSelect.value = params.get('u');
         if ([...securitySelect.options].some(option => option.value === params.get('s'))) {
@@ -184,7 +185,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let screenTheme = null;
     window.addEventListener('beforeprint', () => {
         if (!currentResult) return;
-        screenTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+        // Some browsers fire this event several times before 'afterprint'
+        screenTheme ??= document.documentElement.getAttribute('data-theme') || 'dark';
         document.documentElement.setAttribute('data-theme', 'light');
         drawViews(currentResult);
         byId('print-link').textContent = t('print_link', shareUrl(shareQuery()));
@@ -193,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (screenTheme === null) return;
         if (screenTheme === 'dark') document.documentElement.removeAttribute('data-theme');
         screenTheme = null;
-        drawViews(currentResult);
+        if (currentResult) drawViews(currentResult);
     });
 
     // ── Fields ──
@@ -238,6 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function showMessage(html) {
         currentResult = null;
+        clearTimeout(addressTimer);
         placeholderText.innerHTML = html;
         placeholder.querySelector('.placeholder-icon').textContent = '⚠️';
         placeholder.classList.add('is-error');
@@ -273,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (result.numFans === recommended.numFans) {
             fanCountHint.textContent = t('fan_count_hint_auto');
         } else {
-            fanCountHint.textContent = t(state.diameter === null ? 'fan_count_hint_chosen' : 'fan_count_hint_chosen_diameter', recommended.numFans)
+            fanCountHint.textContent = t(state.diameter === null || state.sliderCount !== null ? 'fan_count_hint_chosen' : 'fan_count_hint_chosen_diameter', recommended.numFans)
                 + (result.ffOk ? '' : ` ${t('fan_count_warning_ff', formatNumber(result.ffCell))}`);
         }
     }
@@ -594,21 +597,28 @@ function formatRod(needed, allowed) {
 
 // How many tested fans suit the layout, or why none does
 function describeModels(r, models, target) {
-    const { SECURITY_BRASSE, fansOfSuitableSize, compatibleFans } = window.Moteur;
+    const { SECURITY_BRASSE, calculate, compatibleFans, fansOfSuitableSize, suitableSizes } = window.Moteur;
     const count = models.length;
     if (!count) {
-        if (r.large || !fansOfSuitableSize(r).length) {
-            const sizes = Brasse2.FANS.filter(fan => fan.diam).map(fan => fan.diam);
-            return t('models_none_diameter', ...[Math.min(...sizes), Math.max(...sizes)].map(size => formatDiameter(size / 100, 'round')));
-        }
-        const widerChoice = r.securityHeight > SECURITY_BRASSE && compatibleFans(r, SECURITY_BRASSE).length;
-        return t('models_none_height', formatShort(r.maxDrop))
-            + (widerChoice ? ` ${t('models_none_security', formatLength(SECURITY_BRASSE))}` : '');
+        const tested = Brasse2.FANS.filter(fan => fan.diam).map(fan => fan.diam / 100);
+        const range = [Math.min(...tested), Math.max(...tested)].map(size => formatDiameter(size, 'round'));
+        if (r.large) return t('models_none_large', ...range);
+
+        const wanted = suitableSizes(r);
+        const reason = fansOfSuitableSize(r).length
+            ? t('models_none_height', formatShort(r.maxDrop))
+            : t('models_none_diameter', formatDiameter(wanted.min, 'ceil'), formatDiameter(wanted.max, 'floor'), ...range);
+        // Would the lower minimum height of the BRASSE report open up the choice?
+        const lower = r.securityHeight > SECURITY_BRASSE && !r.manualDiameterCm
+            && calculate(r.L, r.W, r.HSP, r.usageKey, null, { securityHeight: SECURITY_BRASSE });
+        return lower && !lower.error && compatibleFans(lower).length
+            ? `${reason} ${t('models_none_security', formatLength(SECURITY_BRASSE))}` : reason;
     }
     const reaching = models.filter(model => model.useful).length;
     const second = count === 1 ? (reaching ? 'models_single_reaches' : 'models_single_slow')
         : ['models_reach_none', 'models_reach_one'][reaching] || 'models_reach_many';
-    return `${t(count === 1 ? 'models_fit_one' : 'models_fit_many', count)} ${t(second, target, reaching)}`;
+    const first = (count === 1 ? 'models_fit_one' : 'models_fit_many') + (r.manualDiameterCm ? '_near' : '');
+    return `${t(first, count)} ${t(second, target, reaching)}`;
 }
 
 function displayModels(r) {
@@ -1368,7 +1378,7 @@ function drawSectionView(r) {
     ctx.fillStyle = C.labelMuted;
     ctx.font = '10px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`${t('canvas_ceiling')} · ${t('canvas_mounting_prefix')}${t(r.mountingType)}`, offsetX + roomPxW / 2, offsetY - 8);
+    ctx.fillText(`${t('canvas_ceiling')} · ${t('canvas_mounting', t(r.mountingType))}`, offsetX + roomPxW / 2, offsetY - 8);
     const floorLabel = fansInCut === r.numFans ? t('canvas_floor') : `${t('canvas_floor')} · ${t('canvas_row', fansInCut, r.numFans)}`;
     ctx.fillText(floorLabel, offsetX + roomPxW / 2, offsetY + roomPxH + 16);
 

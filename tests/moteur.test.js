@@ -227,5 +227,14 @@ test('no tested fan: size and ceiling height are told apart', () => {
     const low = Moteur.calculate(5, 4, 2.5, 'bureau');
     assert.ok(Moteur.fansOfSuitableSize(low).length > 0);
     assert.equal(Moteur.compatibleFans(low).length, 0);
-    assert.ok(Moteur.compatibleFans(low, Moteur.SECURITY_BRASSE).length > 0);
+    const lower = Moteur.calculate(5, 4, 2.5, 'bureau', null, { securityHeight: Moteur.SECURITY_BRASSE });
+    assert.ok(Moteur.compatibleFans(lower).length > 0);
+});
+
+test('with a chosen diameter, only fans of nearly the same size are listed', () => {
+    const r = Moteur.calculate(5, 4, 2.7, 'sejour', 120);
+    const models = Moteur.compatibleFans(r);
+    assert.ok(models.length > 0);
+    for (const { fan } of models) assert.ok(Math.abs(fan.diam - 120) <= 12, `${fan.diam} cm`);
+    assert.equal(Moteur.compatibleFans(Moteur.calculate(2, 2, 2.5, 'sejour', 50)).length, 0);
 });
