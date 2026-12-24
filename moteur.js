@@ -21,6 +21,8 @@
     const FCC_MAX = 0.4;
     // Rule 3: above √2, cutting a cell in two makes it closer to a square. Not a limit of the report.
     const FF_LIMIT = Math.SQRT2;
+    // Rule 3 again: how much more elongated than the room the cells of an alternative may be. Our choice.
+    const MAX_DEPARTURE = 1.25;
     // Rule 7: blade-to-ceiling distance, as a fraction of D
     const MOUNT_STANDARD = 0.35;
     const MOUNT_MIN = 0.25;
@@ -38,13 +40,11 @@
     // Below this area, large industrial fans are only proposed when nothing else fits
     const LARGE_FAN_AREA = 100;
 
-    // Schools: French Polynesia requires one fan per 15 m² in classrooms, and the City of Paris sheet accepts
-    // centers 2 D apart. Without these, a 50 m² classroom would get a single fan where the BRISE guide asks for 4.
     const USAGE_DATA = {
         chambre:  { label: 'usage_chambre',  met: 0.8,  vMin: 0.4, vMax: 0.6, dbaMin: 18, dbaMax: 30, security: SECURITY_BRASSE },
         sejour:   { label: 'usage_sejour',   met: 1.1,  vMin: 0.6, vMax: 0.8, dbaMin: 24, dbaMax: 34, security: SECURITY_BRASSE },
         bureau:   { label: 'usage_bureau',   met: 1.15, vMin: 0.8, vMax: 1.0, dbaMin: 26, dbaMax: 42, security: SECURITY_BRISE },
-        scolaire: { label: 'usage_scolaire', met: 1.3,  vMin: 0.8, vMax: 1.3, dbaMin: 32, dbaMax: 42, security: SECURITY_BRISE, maxArea: 15, spacing: 2 },
+        scolaire: { label: 'usage_scolaire', met: 1.3,  vMin: 0.8, vMax: 1.3, dbaMin: 32, dbaMax: 42, security: SECURITY_BRISE },
         sport:    { label: 'usage_sport',    met: 1.5,  vMin: 1.3, vMax: 2.0, dbaMin: 38, dbaMax: 48, security: SECURITY_BRASSE },
     };
 
@@ -105,7 +105,7 @@
     }
 
     // All the ways to cut the room into identical cells
-    function listCells({ L, W, targetFanCount }) {
+    function listCells(L, W, targetFanCount) {
         const cells = [];
         for (let nx = 1; nx <= MAX_FANS; nx++) {
             for (let ny = 1; nx * ny <= MAX_FANS; ny++) {
@@ -124,6 +124,7 @@
                     distWall: Math.min(cellL, cellW) / 2,
                     dMaxWall: Math.min(cellL, cellW) / 2,
                     interDist: interDist === Infinity ? null : interDist,
+                    dMaxInter: interDist / SPACING,
                 });
             }
         }
@@ -131,17 +132,11 @@
     }
 
     // Range of diameters allowed in a cell, for small or large fans
-    function diameterRange(cell, { HSP, security, usageKey }, large) {
-        // The rules for schools are about ordinary fans: a very large one is made to cover more
-        const { maxArea = null, spacing = SPACING } = large ? {} : USAGE_DATA[usageKey];
+    function diameterRange(cell, HSP, security, large) {
         const dMaxHeight = heightLimit(HSP, security, large);
-        const dMaxInter = cell.interDist === null ? Infinity : cell.interDist / spacing;
-        const dMaxGeo = Math.min(cell.dMaxFCC, cell.dMaxWall, dMaxInter, dMaxHeight);
+        const dMaxGeo = Math.min(cell.dMaxFCC, cell.dMaxWall, cell.dMaxInter, dMaxHeight);
         const dMaxProduct = large ? LARGE_MAX_D : SMALL_MAX_D;
         return {
-            maxArea,
-            spacing,
-            dMaxInter,
             dMaxHeight,
             dMaxGeo,
             dMaxProduct,
@@ -155,8 +150,9 @@
         const fcc = D / Math.sqrt(cell.cellArea);
         const fccOk = fcc + EPSILON >= FCC_MIN && fcc - EPSILON <= FCC_MAX;
         const wallOk = cell.distWall + EPSILON >= D;
-        const interOk = cell.interDist === null || cell.interDist + EPSILON >= range.spacing * D;
-        const excessArea = range.maxArea ? Math.max(0, cell.cellArea - range.maxArea) : 0;
+        const interOk = cell.interDist === null || cell.interDist + EPSILON >= SPACING * D;
+        // Rule 3: a room is only cut into cells that are not more elongated than itself
+        const cutOk = cell.numFans === 1 || cell.ffCell <= context.L / context.W + EPSILON;
         const failures = [fccOk, wallOk, interOk, mounting.hMontageOk, mounting.hPalesOk].filter(ok => !ok).length;
 
         // The report ranks its criteria (largest diameter, then square cells, then coverage close to 0.4) without
@@ -173,12 +169,10 @@
             ...cell, ...range, ...mounting,
             D,
             dCm: Math.round(D * 100),
-            fcc, fccOk, wallOk, interOk,
+            fcc, fccOk, wallOk, interOk, cutOk,
             ffOk: cell.ffCell <= FF_LIMIT + EPSILON,
             large: isLarge(D),
             failures,
-            excessArea,
-            areaOk: excessArea <= EPSILON,
             score,
             L: context.L, W: context.W, HSP: context.HSP,
             usageKey: context.usageKey,
@@ -188,8 +182,8 @@
 
     function viableConfigs(context, large) {
         const configs = [];
-        for (const cell of listCells(context)) {
-            const range = diameterRange(cell, context, large);
+        for (const cell of listCells(context.L, context.W, context.targetFanCount)) {
+            const range = diameterRange(cell, context.HSP, context.security, large);
             let D;
             if (context.userDiameterCm) {
                 D = context.userDiameterCm / 100;
@@ -229,20 +223,35 @@
         return smallFits && !wantsLarge ? small : small.concat(viableConfigs(context, true));
     }
 
-    // The area per fan comes first: when no layout respects it, the closest one is kept
-    const isBetter = (a, b) => (Math.abs(a.excessArea - b.excessArea) > EPSILON
-        ? a.excessArea < b.excessArea : a.score > b.score);
-    const best = (configs) => configs.reduce((a, b) => (!a || isBetter(b, a) ? b : a), null);
+    const best = (configs) => configs.reduce((a, b) => (!a || b.score > a.score ? b : a), null);
 
-    // Best layout for each possible number of fans, sorted by number
+    // Rule 3 is strict: a layout that breaks it is only kept when the room allows no other
+    function keepStrict(configs) {
+        const strict = configs.filter(c => c.cutOk);
+        return strict.length ? strict : configs;
+    }
+
+    // Best layout for each possible number of fans, sorted by number. One more may be marked "alternative": it departs
+    // a little from rule 3, for a larger diameter or a better coverage. options.keepCount adds the layout for a number
+    // already chosen, even if it departs from rule 3.
     function listOptions(roomL, roomW, HSP, usage, userDiameterCm, options = {}) {
-        const all = allConfigs(makeContext(roomL, roomW, HSP, usage, userDiameterCm, { ...options, targetFanCount: null }));
-        const configs = all.some(c => c.areaOk) ? all.filter(c => c.areaOk) : all;
-        const counts = [...new Set(configs.map(c => c.numFans))].sort((a, b) => a - b);
+        const context = makeContext(roomL, roomW, HSP, usage, userDiameterCm, { ...options, targetFanCount: null });
+        const all = allConfigs(context);
+        const configs = keepStrict(all);
         const recommended = best(configs);
-        return counts.map(count => {
-            const config = finalizeResult(best(configs.filter(c => c.numFans === count)));
-            config.recommended = count === recommended.numFans;
+        const counts = [...new Set(configs.map(c => c.numFans))];
+        const chosen = counts.map(count => best(configs.filter(c => c.numFans === count)));
+
+        const others = all.filter(c => !counts.includes(c.numFans));
+        const alternative = best(others.filter(c => c.ffCell <= MAX_DEPARTURE * context.L / context.W + EPSILON
+            && c.score > recommended.score && (c.D >= recommended.D + 0.05 || c.fcc >= recommended.fcc + 0.02)));
+        const kept = options.keepCount && alternative?.numFans !== options.keepCount
+            ? best(others.filter(c => c.numFans === options.keepCount)) : null;
+
+        return [...chosen, alternative, kept].filter(Boolean).sort((a, b) => a.numFans - b.numFans).map(config => {
+            finalizeResult(config);
+            config.recommended = config === recommended;
+            config.alternative = config === alternative;
             return config;
         });
     }
@@ -250,7 +259,7 @@
     // Best layout. The error is a code: the interface chooses the words.
     function calculate(roomL, roomW, HSP, usage, userDiameterCm, options = {}) {
         const context = makeContext(roomL, roomW, HSP, usage, userDiameterCm, options);
-        const config = best(allConfigs(context));
+        const config = best(keepStrict(allConfigs(context)));
         return config ? finalizeResult(config) : { error: explainFailure(context) };
     }
 
@@ -259,15 +268,13 @@
         const context = makeContext(roomL, roomW, HSP, usage, userDiameterCm, options);
         const D = userDiameterCm / 100;
         let chosen = null;
-        for (const cell of listCells(context)) {
-            const config = buildConfig(cell, diameterRange(cell, context, isLarge(D)), D, context);
+        for (const cell of listCells(context.L, context.W, context.targetFanCount)) {
+            const config = buildConfig(cell, diameterRange(cell, HSP, context.security, isLarge(D)), D, context);
             const severity = Math.max(0, FCC_MIN - config.fcc) + Math.max(0, config.fcc - FCC_MAX)
                 + Math.max(0, D - config.distWall)
-                + (config.interDist === null ? 0 : Math.max(0, config.spacing * D - config.interDist))
+                + (config.interDist === null ? 0 : Math.max(0, SPACING * D - config.interDist))
                 + Math.max(0, config.hPalesMin - config.hPales);
-            // The area per fan only decides between layouts that break the rules about as much
-            const areaPenalty = config.areaOk ? 0 : 0.1 + config.excessArea / 1000;
-            config.score = -config.failures * 100 - severity * 10 - areaPenalty + config.score / 100;
+            config.score = -config.failures * 100 - (config.cutOk ? 0 : 50) - severity * 10 + config.score / 100;
             if (!chosen || config.score > chosen.score) chosen = config;
         }
         if (!chosen) return { error: explainFailure(context) };
@@ -357,7 +364,7 @@
     }
 
     return {
-        EPSILON, USAGE_DATA, FCC_MIN, FCC_MAX, FF_LIMIT, SPACING, LARGE_D, SMALL_MIN_D, SMALL_MAX_D,
+        EPSILON, USAGE_DATA, FCC_MIN, FCC_MAX, FF_LIMIT, SPACING, MOUNT_MIN, MOUNT_STANDARD, LARGE_D, SMALL_MIN_D, SMALL_MAX_D,
         SECURITY_BRASSE, SECURITY_BRISE, MAX_FANS,
         calculate, calculateDiagnostic, listOptions, compatibleFans, fansOfSuitableSize, suitableSizes, resolveMounting, floorCm, ceilCm,
     };

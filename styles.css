@@ -761,6 +761,16 @@ summary:focus-visible,
     line-height: 1.6;
 }
 
+/* An offer, not a warning */
+.result-notice.is-offer {
+    background: var(--bg-tertiary);
+    border-color: var(--border);
+}
+
+.result-notice .btn-secondary {
+    margin-top: 0.6rem;
+}
+
 /* Results Sections */
 .results-section {
     padding: 1.25rem 1.5rem;
@@ -883,61 +893,85 @@ summary:focus-visible,
     margin-bottom: 0;
 }
 
-.constraints-accordion .constraints-list {
+.constraints-accordion .data-table-wrap {
     margin-top: 0.85rem;
 }
 
-.constraints-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+.criteria-table td,
+.criteria-table tbody th {
+    vertical-align: top;
 }
 
-.constraint-item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.7rem 1rem;
-    background: var(--bg-tertiary);
-    border-radius: var(--radius-sm);
-    font-size: 0.82rem;
-    border: 1px solid var(--border);
-    transition: background var(--transition-fast);
+/* Only the figures must stay on one line */
+.criteria-table td small {
+    white-space: normal;
 }
 
-.constraint-item:hover {
-    background: var(--bg-card-hover);
-}
-
-.constraint-icon {
-    font-size: 1rem;
-    flex-shrink: 0;
-}
-
-.constraint-label {
-    flex: 1;
+.criteria-table tbody td:nth-child(3) {
+    white-space: normal;
+    min-width: 11rem;
     color: var(--text-secondary);
 }
 
-.constraint-detail {
-    color: var(--text-muted);
-}
-
-.constraint-value {
+.criteria-table .criterion-value {
     font-weight: 600;
-    font-size: 0.8rem;
-    white-space: nowrap;
 }
 
-.constraint-item.pass { border-left: 3px solid var(--accent); }
-.constraint-item.pass .constraint-value { color: var(--accent); }
+/* On a phone, the value stays beside the criterion, with the formula and the limit below */
+@media (max-width: 600px) {
+    .criteria-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
 
-.constraint-item.warn { border-left: 3px solid var(--orange); }
-.constraint-item.warn .constraint-value { color: var(--orange); }
+    .criteria-table,
+    .criteria-table tbody {
+        display: block;
+    }
 
-.constraint-item.fail { border-left: 3px solid var(--red); }
-.constraint-item.fail .constraint-value { color: var(--red); }
+    .criteria-table tbody tr {
+        display: grid;
+        grid-template-columns: 1.4rem minmax(0, 1fr) minmax(0, max-content);
+        gap: 0.2rem 0.6rem;
+        padding: 0.7rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .criteria-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .criteria-table tbody th,
+    .criteria-table tbody td {
+        padding: 0;
+        border: none;
+        min-width: 0;
+        white-space: normal;
+    }
+
+    .criteria-table .criterion-value {
+        grid-area: 1 / 3;
+        max-width: 9rem;
+        text-align: right;
+    }
+
+    .criteria-table tbody td:nth-child(3),
+    .criteria-table tbody td:nth-child(4) {
+        grid-column: 2 / -1;
+    }
+
+    .criteria-table tbody td:nth-child(4) small {
+        display: inline;
+        margin-left: 0.35rem;
+    }
+}
+
+.criterion.pass .criterion-value { color: var(--accent); }
+.criterion.warn .criterion-value { color: var(--orange); }
+.criterion.fail .criterion-value { color: var(--red); }
 
 /* Visualization */
 .viz-container {
@@ -1077,7 +1111,8 @@ canvas {
     font-weight: 400;
 }
 
-.data-table small.is-warning {
+.data-table small.is-warning,
+#options-body small.is-warning {
     color: var(--orange);
 }
 
@@ -1135,6 +1170,11 @@ canvas {
 
 .install-list li + li {
     margin-top: 0.35rem;
+}
+
+.install-list small {
+    display: block;
+    color: var(--text-muted);
 }
 
 .visually-hidden {
@@ -1757,10 +1797,9 @@ canvas {
     #input-panel,
     #results-panel > .panel-header,
     .result-actions,
-    #constraints-section,
-    #explanation-section,
-    #options-section,
-    #metrics-section,
+    .result-notice .btn-secondary,
+    #constraints-section > summary::after,
+    #options-section tr > :last-child,
     #market-section,
     #models-more,
     .footer-project-links {
@@ -1817,6 +1856,9 @@ canvas {
     .summary-card,
     .viz-block,
     .data-table tr,
+    .results-explanation p,
+    .metric-item,
+    .result-notice,
     #install-section .data-table-wrap,
     .install-list li {
         break-inside: avoid;
@@ -1827,16 +1869,28 @@ canvas {
         break-after: avoid;
     }
 
+    /* Firefox ignores the rule above and would leave a heading alone at the bottom of a page */
+    #explanation-section,
+    #install-section {
+        break-before: page;
+    }
+
+    #options-section,
+    #models-section,
+    #metrics-section,
+    #app-footer {
+        break-inside: avoid;
+    }
+
     .canvas-wrapper canvas {
         width: auto !important;
         height: auto !important;
         max-width: 100%;
-        max-height: 80mm;
+        max-height: 72mm;
     }
 
-    /* Both drawings on the first page */
     .canvas-wrapper #canvas-section {
-        max-height: 55mm;
+        max-height: 52mm;
     }
 
     .viz-block h3 {
@@ -1845,6 +1899,67 @@ canvas {
 
     .data-table-wrap {
         overflow: visible;
+        border-radius: 0;
+    }
+
+    /* All the criteria on the first page */
+    .criteria-table {
+        font-size: 8.5pt;
+        line-height: 1.35;
+    }
+
+    .criteria-table th,
+    .criteria-table td {
+        padding: 0.22rem 0.5rem;
+    }
+
+    .section-note {
+        margin-top: 0.5rem;
+        break-inside: avoid;
+    }
+
+    /* The layout of the sheet, among the other numbers of fans */
+    #options-section .is-shown > * {
+        font-weight: 700;
+    }
+
+    .result-notice {
+        margin: 0.4rem 0;
+    }
+
+    .results-explanation {
+        display: block;
+    }
+
+    .results-explanation p {
+        margin-bottom: 0.4rem;
+        padding: 0;
+        border: none;
+        line-height: 1.5;
+    }
+
+    /* The definitions only show on screen, when pointed at */
+    .tooltip-term {
+        display: inline;
+        border: none;
+        color: inherit;
+    }
+
+    .tooltip-term::before,
+    .tooltip-term::after {
+        display: none;
+    }
+
+    .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0 1.5rem;
+    }
+
+    .metric-item {
+        padding: 0.3rem 0;
+        border: none;
+        border-bottom: 1px solid var(--border);
+        border-radius: 0;
     }
 
     .data-table th,

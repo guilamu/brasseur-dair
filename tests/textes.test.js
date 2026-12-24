@@ -27,7 +27,7 @@ test('every text used by the pages exists', () => {
         const used = [
             ...source.matchAll(/data-i18n(?:-\w+)?="([^"]+)"/g),
             ...source.matchAll(/\bt\('([^'$]+)'/g),
-            ...source.matchAll(/'((?:limit|metric|constraint|explanation|detail|notice|error)_\w+)'/g),
+            ...source.matchAll(/'((?:limit|metric|constraint|explanation|detail|notice|error|formula|aim|criteria|alternative|layout|options|fan_count)_\w+)'/g),
         ].map(match => match[1]);
         for (const key of new Set(used)) if (!(key in fr)) missing.push(`${page}: ${key}`);
     }
