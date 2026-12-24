@@ -15,43 +15,38 @@ Important : ce projet est une implémentation indépendante. Il ne constitue pas
 
 ## Fonctionnalités
 
-- Calcul automatique du nombre de brasseurs, de leur diamètre et de leur implantation.
-- Sélecteur du nombre de brasseurs : le nombre optimal est proposé par défaut, l'utilisateur peut le réduire et obtient un conseil de diamètre adapté.
-- Choix d'un usage parmi plusieurs profils : chambre, séjour, bureau, scolaire, sport.
-- Saisie optionnelle d'un diamètre manuel avec bascule en mode diagnostic si une ou plusieurs contraintes ne sont pas respectées.
-- Curseur interactif de diamètre recommandé, affichant la plage acceptable et mettant à jour le résultat en temps réel.
-- Vérification détaillée des contraintes géométriques et de montage.
-- Explication textuelle du choix retenu par l'application.
-- Vue en plan et vue en coupe avec mise en évidence des contraintes non respectées en mode diagnostic.
-- Estimation de la vitesse d'air et de l'effet rafraîchissant.
-- Thème sombre et thème clair avec bascule instantanée et persistance du choix.
+- Calcul du nombre de brasseurs, de leur diamètre et de leur position d'après les dimensions de la pièce.
+- Comparaison des implantations possibles, de 1 à 12 brasseurs : diamètre, couverture, vitesse d'air et bruit total.
+- Modèles testés par BRASSE II qui conviennent à l'implantation, avec la vitesse d'air, l'effet, le bruit et la rallonge de tige de chacun.
+- Longueur de tige à prévoir sous un plafond haut.
+- Hauteur minimale des pales au choix : 2,13 m (rapport BRASSE) ou 2,30 m, proposée d'office pour les bureaux et les écoles.
+- Diamètre libre, à la saisie ou au curseur, avec un diagnostic quand il ne respecte pas les règles.
+- Vue en plan, vue en coupe et explication du choix.
+- Lien vers le calcul affiché, et fiche imprimable pour la pose : position des centres, hauteurs, fixation, luminaires.
+- Diagramme de Givoni interactif, pour comprendre quand un brasseur d'air suffit.
+- Comparatif des 48 configurations testées par BRASSE II, avec la vitesse d'air obtenue sous une limite de bruit choisie.
+- Français et anglais, unités métriques et impériales, thème sombre et thème clair.
 
-## Ce que calcule l'application
+## Règles appliquées
 
-Entrées utilisateur :
+| Règle | Valeur |
+| --- | --- |
+| Facteur de couverture (diamètre / racine carrée de la surface de la zone) | de 0,2 à 0,4 |
+| Forme de la zone de chaque brasseur | la plus carrée possible |
+| Du centre du brasseur au mur | plus que le diamètre |
+| D'un centre à l'autre | plus de 2,5 fois le diamètre |
+| Du plafond aux pales | 0,35 fois le diamètre, 0,25 au minimum |
+| Du sol aux pales, diamètre de moins de 2,13 m | 2,13 m au minimum, 2 fois le diamètre au plus |
+| Du sol aux pales, diamètre de 2,13 m et plus | 3,05 m au minimum, de 0,8 à 2 fois le diamètre |
 
-- Longueur de la pièce.
-- Largeur de la pièce.
-- Hauteur sous plafond.
-- Type d'activité / usage.
-- Nombre de brasseurs (ajustable par rapport à l'optimal).
-- Diamètre manuel optionnel.
+Parmi les implantations possibles, l'application préfère le plus grand diamètre, puis les zones les plus carrées. Le rapport classe ces critères sans les pondérer : les poids utilisés dans `moteur.js` sont un choix de cette application.
 
-Sorties principales :
+Vitesse d'air et effet rafraîchissant :
 
-- Nombre de brasseurs.
-- Diamètre idéal et plage acceptable.
-- Type de montage.
-- Effet rafraîchissant estimé.
-- Vérification des contraintes.
-- Visualisation du placement et de la coupe.
-- Explication textuelle du résultat.
-
-## Hypothèses et périmètre
-
-- Le projet est une traduction applicative des règles de calepinage et des données publiques BRASSE / BRASSE II.
-- L'effet rafraîchissant est une estimation simplifiée à partir d'une vitesse d'air cible et d'un ajustement logarithmique utilisé dans l'application.
-- En mode diamètre manuel, le rendu de diagnostic aide à comprendre pourquoi une implantation ne respecte pas les contraintes, mais ne remplace pas une validation de conception par un professionnel.
+- la vitesse conseillée dépend de l'usage de la pièce ; la vitesse maximale est la médiane des modèles testés de diamètre voisin ;
+- effet rafraîchissant (°C) = 3,56 + 1,60 × ln(vitesse en m/s), courbe ajustée sur les mesures de BRASSE II ;
+- BRASSE II a mesuré la vitesse d'air au premier et au dernier réglage de chaque modèle. Entre les deux, elle est estimée d'après la vitesse de rotation ;
+- le bruit est la puissance acoustique de l'appareil (LwA). Le niveau entendu dans la pièce est en général plus bas.
 
 ## Lancer l'application en local
 
@@ -74,13 +69,24 @@ Navigateurs conseillés : versions récentes de Chrome, Edge ou Firefox.
 ## Structure du projet
 
 ```text
-index.html         structure de l'outil calepinage (page d'accueil)
-app.js             logique de calcul et interactions UI de la page d'accueil
-givoni.html        page pédagogique interactive du Diagramme de Givoni
-comparatif.html    page de comparaison des performances de 48 brasseurs d'air (BRASSE II)
-i18n.js            moteur et dictionnaire de traduction (FR/EN) et de gestion des unités
-styles.css         styles CSS et animations globales du projet
-fan.svg            icône vectorielle animée du ventilateur du header
+index.html         calculateur (page d'accueil)
+app.js             saisie, résultats et dessins du calculateur
+moteur.js          règles de calcul, sans lien avec la page
+brasse2.js         mesures BRASSE II, partagées par le calculateur et le comparatif
+givoni.html        diagramme de Givoni interactif
+comparatif.html    comparatif des 48 configurations testées
+i18n.js            textes français et anglais, unités
+styles.css         styles, dont la fiche imprimable
+fan.svg            logo et icône d'onglet
+tests/             tests du moteur et des textes
+```
+
+## Tests
+
+Avec Node.js 20 ou plus récent, sans rien installer :
+
+```powershell
+node --test
 ```
 
 ## Références et crédits
@@ -95,9 +101,8 @@ Cette application s'appuie principalement sur les publications ADEME suivantes :
 
 Sources de travail complémentaires utilisées pour cette application :
 
-- le document local `application/specs_app_brasseur.md`, qui consolide les règles et hypothèses retenues dans cette implémentation ;
 - le support de formation SURYA Ingénierie autour du confort thermique et des brasseurs d'air, notamment `Qu'est-ce que le confort ? Comment le brasseur améliore le confort ressenti` ;
-- les documents PDF de travail présents dans ce workspace.
+- les prescriptions de pose des brasseurs d'air dans les écoles de Paris, qui reprennent le guide BRISE, pour la fiche de pose.
 
 ## Positionnement du projet
 
@@ -108,9 +113,10 @@ Sources de travail complémentaires utilisées pour cette application :
 
 ## Limites connues
 
-- Les données BRASSE II embarquées sont exploitées sous forme de règles et de seuils simplifiés, pas comme une reproduction exhaustive de toute la base.
+- BRASSE II n'a testé que des diamètres de 71 à 162 cm : au-delà, l'application ne donne ni vitesse d'air ni modèle.
+- Les mesures de vitesse valent dans la zone balayée par le brasseur, pas dans les coins de la pièce.
 - Le confort réel dépend d'autres paramètres non saisis ici : humidité, température moyenne radiante, vêture, comportement des occupants, géométrie fine du local, obstacles, etc.
-- L'application ne gère pas encore de plan irrégulier, de plusieurs zones libres personnalisées ni de catalogue produit détaillé.
+- Seules les pièces rectangulaires sont gérées. Les modèles testés ne sont pas un catalogue : certains ne sont peut-être plus vendus.
 
 ## Licence
 
@@ -121,6 +127,33 @@ Consulter le fichier [LICENSE](LICENSE) pour le texte complet de la licence.
 Cette licence est cohérente avec un projet open source destiné à être diffusé largement, y compris lorsqu'il est utilisé au travers d'un service en ligne.
 
 ## Historique
+
+### [0.10.0] - 2026-12-24
+
+Calculs corrigés :
+
+- Effet rafraîchissant recalculé d'après les mesures de BRASSE II, et vitesse d'air qui dépend enfin de l'usage et du diamètre.
+- Hauteur maximale des pales prise en compte, avec 3,05 m au minimum pour les grands brasseurs.
+- Choix de la hauteur minimale des pales, à 2,30 m d'office pour les bureaux et les écoles.
+- Diamètres conseillés limités à ceux qui existent, et arrondis qui ne font plus échouer une règle respectée.
+- Page Givoni : air doux trop sec ou trop humide distingué du besoin de climatisation, et sens de rotation d'été et d'hiver remis à l'endroit.
+
+Nouveautés :
+
+- Modèles testés par BRASSE II qui conviennent à la pièce, du plus silencieux au plus bruyant.
+- Longueur de tige à prévoir sous un plafond haut.
+- Comparaison des implantations selon le nombre de brasseurs.
+- Lien vers le calcul et fiche imprimable pour la pose.
+- Comparatif : vitesse d'air de chaque modèle sous une limite de bruit choisie.
+
+Affichage :
+
+- Menu du nombre de brasseurs limité aux nombres possibles, messages clairs pour les saisies hors limites.
+- Vue en coupe avec tous les brasseurs de la rangée, dessins ajustés à la largeur de l'écran.
+- Tri et filtres du comparatif : les valeurs manquantes ne passent plus les filtres et restent en fin de tri.
+- Navigation au clavier, contrastes et textes pour lecteurs d'écran, boutons lisibles sur mobile.
+
+Code : moteur et données séparés de la page, tests automatiques.
 
 ### [0.9.5] - 2026-06-19
 

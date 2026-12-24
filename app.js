@@ -598,7 +598,8 @@ function describeModels(r, models, target) {
     const count = models.length;
     if (!count) {
         if (r.large || !fansOfSuitableSize(r).length) {
-            return t('models_none_diameter', formatDiameter(Brasse2.TESTED_MIN_CM / 100, 'round'), formatDiameter(Brasse2.TESTED_MAX_CM / 100, 'round'));
+            const sizes = Brasse2.FANS.filter(fan => fan.diam).map(fan => fan.diam);
+            return t('models_none_diameter', ...[Math.min(...sizes), Math.max(...sizes)].map(size => formatDiameter(size / 100, 'round')));
         }
         const widerChoice = r.securityHeight > SECURITY_BRASSE && compatibleFans(r, SECURITY_BRASSE).length;
         return t('models_none_height', formatShort(r.maxDrop))
@@ -733,7 +734,8 @@ const MIN_EXTRA_ROD = 0.1;
 
 // What to add to an ordinary rod: needed under a high ceiling, only advised elsewhere
 function describeRod(r) {
-    if (r.isDiagnostic || r.extraRod === null) return '—';
+    if (r.isDiagnostic) return '—';
+    if (r.extraRod === null) return t('rod_ask');
     if (r.extraRod < MIN_EXTRA_ROD) return t('rod_supplied');
     return t(r.longRod ? 'rod_extra' : 'rod_optional', formatRod(r.extraRod, r.maxExtraRod));
 }

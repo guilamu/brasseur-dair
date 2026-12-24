@@ -1025,6 +1025,8 @@ canvas {
 }
 
 .data-table-wrap {
+    /* Also clips the visually hidden heading, which would widen the page on a phone */
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -1090,6 +1092,10 @@ canvas {
 
 #models-more {
     margin-top: 0.75rem;
+}
+
+#options-body th {
+    min-width: 0;
 }
 
 #options-body small {
