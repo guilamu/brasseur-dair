@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="fan.svg" type="image/svg+xml">
     <script src="i18n.js"></script>
     
     <style>
@@ -124,8 +125,6 @@
         a:hover {
             text-decoration: underline;
         }
-
-
 
         /* Container & Layout */
         .container {
@@ -438,7 +437,7 @@
 
         .diagnostic-action-box {
             margin-top: 0.5rem;
-            background-color: rgba(255, 255, 255, 0.4);
+            background-color: rgba(0, 0, 0, 0.2);
             border-radius: var(--radius-sm);
             padding: 0.75rem 1rem;
             border-left: 3px solid var(--primary);
@@ -447,8 +446,8 @@
             font-weight: 500;
         }
         
-        [data-theme="dark"] .diagnostic-action-box {
-            background-color: rgba(0, 0, 0, 0.2);
+        [data-theme="light"] .diagnostic-action-box {
+            background-color: rgba(255, 255, 255, 0.4);
         }
 
         /* Interactive Fan Simulation */
@@ -496,9 +495,14 @@
             animation: spin 0.4s linear infinite;
         }
 
+        .fan-spin-reverse {
+            animation-direction: reverse;
+        }
+
+        /* Seen from below, a fan turns counter-clockwise in summer */
         @keyframes spin {
             0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            100% { transform: rotate(-360deg); }
         }
 
         .fan-sim-text {
@@ -715,6 +719,9 @@
             gap: 8px;
             cursor: pointer;
             padding: 4px;
+            background: none;
+            border: none;
+            font: inherit;
             border-radius: 4px;
             transition: var(--transition-smooth);
         }
@@ -789,11 +796,11 @@
                 </div>
             </div>
             <div class="header-controls">
-                <a href="index.html" class="header-btn" data-i18n-title="header_btn_sizing" data-i18n="header_btn_sizing">
-                    <span>📐</span> Outil Calepinage
+                <a href="index.html" class="header-btn" data-i18n-title="header_btn_sizing">
+                    <span class="header-btn-icon" aria-hidden="true">📐</span> <span data-i18n="header_btn_sizing">Outil Calepinage</span>
                 </a>
-                <a href="comparatif.html" class="header-btn" data-i18n-title="header_btn_comparatif" data-i18n="header_btn_comparatif">
-                    <span>🔍</span> Comparatif BRASSE II
+                <a href="comparatif.html" class="header-btn" data-i18n-title="header_btn_comparatif">
+                    <span class="header-btn-icon" aria-hidden="true">🔍</span> <span data-i18n="header_btn_comparatif">Comparatif BRASSE II</span>
                 </a>
                 <button id="theme-toggle" class="theme-toggle" type="button" data-i18n-aria="theme_toggle_label" data-i18n-title="theme_toggle_title">
                     <span class="theme-icon">🌙</span>
@@ -827,7 +834,7 @@
             <!-- Left panel: Interactive Simulator -->
             <section class="panel">
                 <div class="panel-header">
-                    <h3 data-i18n="givoni_sim_title"><span>📊</span> Simulateur Bioclimatique de Givoni</h3>
+                    <h3><span aria-hidden="true">📊</span> <span data-i18n="givoni_sim_title">Simulateur Bioclimatique de Givoni</span></h3>
                     <span style="font-size: 0.8rem; color: var(--text-light); font-weight: 500;" data-i18n="givoni_sim_helper">
                         Cliquez/glissez sur le graphique ou utilisez les curseurs
                     </span>
@@ -835,7 +842,7 @@
 
                 <!-- Interactive SVG Chart -->
                 <div class="chart-container" id="chart-card">
-                    <svg class="chart-svg" viewBox="0 0 800 600" id="givoni-svg">
+                    <svg class="chart-svg" viewBox="0 0 800 600" id="givoni-svg" role="img" data-i18n-aria="givoni_chart_label" aria-label="Diagramme de Givoni">
                         <!-- Definitions (Filters & Clips) -->
                         <defs>
                             <!-- Grids clip path -->
@@ -901,24 +908,24 @@
                     <!-- Temperature slider -->
                     <div class="slider-group">
                         <div class="slider-label-row">
-                            <span class="slider-title" data-i18n="slider_temp_title">🌡️ Température Ambiante</span>
+                            <span class="slider-title" id="temp-title" data-i18n="slider_temp_title">🌡️ Température Ambiante</span>
                             <span class="slider-value" id="temp-val">28,0 °C</span>
                         </div>
-                        <input type="range" id="temp-slider" class="slider-input" min="10" max="40" step="0.1" value="28">
+                        <input type="range" id="temp-slider" class="slider-input" aria-labelledby="temp-title" min="10" max="40" step="0.1" value="28">
                     </div>
 
                     <!-- Humidity slider -->
                     <div class="slider-group">
                         <div class="slider-label-row">
-                            <span class="slider-title" data-i18n="slider_hum_title">💧 Humidité Relative</span>
+                            <span class="slider-title" id="hum-title" data-i18n="slider_hum_title">💧 Humidité Relative</span>
                             <span class="slider-value" id="hum-val">60 %</span>
                         </div>
-                        <input type="range" id="hum-slider" class="slider-input" min="10" max="100" step="1" value="60">
+                        <input type="range" id="hum-slider" class="slider-input" aria-labelledby="hum-title" min="10" max="100" step="1" value="60">
                     </div>
                 </div>
 
                 <!-- Dynamic Diagnostic Card -->
-                <div class="diagnostic-card" id="diag-card">
+                <div class="diagnostic-card" id="diag-card" aria-live="polite">
                     <span class="diagnostic-status" id="diag-status" data-i18n="diag_status_loading">Analyse en cours...</span>
                     <h4 class="diagnostic-title" id="diag-title" data-i18n="diag_title_base">Confort Thermique de Base</h4>
                     <p class="diagnostic-description" id="diag-desc" data-i18n="diag_desc_base">Déterminez le confort en modifiant la température et l'humidité.</p>
@@ -927,8 +934,8 @@
                     <!-- Fan speed visualization -->
                     <div class="fan-sim-container" id="fan-sim">
                         <div class="fan-icon-wrapper">
-                            <svg class="fan-icon-svg fan-spin-off" id="sim-fan-icon" viewBox="0 0 24 24">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-12.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm0 9c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm-4.5-4.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm9 0c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5z"/>
+                            <svg class="fan-icon-svg fan-spin-off" id="sim-fan-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12,11a1,1,0,1,0,1,1,1,1,0,0,0-1-1m.5-9C17,2,17.1,5.57,14.73,6.75a3.36,3.36,0,0,0-1.62,2.47,3.17,3.17,0,0,1,1.23.91C18,8.13,22,8.92,22,12.5c0,4.5-3.58,4.6-4.75,2.23a3.44,3.44,0,0,0-2.5-1.62,3.24,3.24,0,0,1-.91,1.23c2,3.69,1.2,7.66-2.38,7.66C7,22,6.89,18.42,9.26,17.24a3.46,3.46,0,0,0,1.62-2.45,3,3,0,0,1-1.25-.92C5.94,15.85,2,15.07,2,11.5,2,7,5.54,6.89,6.72,9.26A3.39,3.39,0,0,0,9.2,10.87a2.91,2.91,0,0,1,.92-1.22C8.13,6,8.92,2,12.48,2Z"/>
                             </svg>
                         </div>
                         <div class="fan-sim-text">
@@ -942,19 +949,19 @@
             <!-- Right panel: Interactive Explanations and documentation -->
             <section class="panel info-panel">
                 <div class="panel-header">
-                    <h3 data-i18n="explain_title"><span>📖</span> L'utilité du Brasseur d'Air expliquée</h3>
+                    <h3><span aria-hidden="true">📖</span> <span data-i18n="explain_title">L'utilité du Brasseur d'Air expliquée</span></h3>
                 </div>
 
                 <!-- Documentation Tabs Navigation -->
-                <nav class="nav-tabs">
-                    <button class="tab-btn active" onclick="switchTab(this, 'tab-physio')" data-i18n="tab_physio">Physiologie</button>
-                    <button class="tab-btn" onclick="switchTab(this, 'tab-energy')" data-i18n="tab_energy">Énergie &amp; Coûts</button>
-                    <button class="tab-btn" onclick="switchTab(this, 'tab-couplage')" data-i18n="tab_couplage">Couplage Clim</button>
-                    <button class="tab-btn" onclick="switchTab(this, 'tab-saisons')" data-i18n="tab_saisons">Saisons</button>
-                </nav>
+                <div class="nav-tabs" role="tablist">
+                    <button type="button" class="tab-btn active" role="tab" id="btn-tab-physio" aria-controls="tab-physio" aria-selected="true" onclick="switchTab(this)" data-i18n="tab_physio">Physiologie</button>
+                    <button type="button" class="tab-btn" role="tab" id="btn-tab-energy" aria-controls="tab-energy" aria-selected="false" tabindex="-1" onclick="switchTab(this)" data-i18n="tab_energy">Énergie &amp; Coûts</button>
+                    <button type="button" class="tab-btn" role="tab" id="btn-tab-couplage" aria-controls="tab-couplage" aria-selected="false" tabindex="-1" onclick="switchTab(this)" data-i18n="tab_couplage">Couplage Clim</button>
+                    <button type="button" class="tab-btn" role="tab" id="btn-tab-saisons" aria-controls="tab-saisons" aria-selected="false" tabindex="-1" onclick="switchTab(this)" data-i18n="tab_saisons">Saisons</button>
+                </div>
 
                 <!-- Tab 1: Physiologie -->
-                <div id="tab-physio" class="tab-content active">
+                <div id="tab-physio" class="tab-content active" role="tabpanel" aria-labelledby="btn-tab-physio">
                     <div class="edu-section">
                         <div class="edu-card">
                             <div class="edu-card-header">
@@ -980,7 +987,7 @@
                         <div class="edu-card">
                             <div class="edu-card-header">
                                 <span class="edu-card-icon">💨</span>
-                                <h4 data-i18n="physio_title3">La règle d'or scientifique (1 m/s = -3°C)</h4>
+                                <h4 data-i18n="physio_title3">L'ordre de grandeur : 1 m/s rafraîchit d'environ 3,5°C</h4>
                             </div>
                             <p data-i18n="physio_desc3">
                                 Les études issues des travaux bioclimatiques de Givoni et les normes de confort (ASHRAE 55) s'accordent sur un fait majeur : une vitesse d'air moyenne de <strong>1 m/s</strong> au niveau des occupants équivaut à un rafraîchissement ressenti de <strong>2°C à 4°C</strong> de moins. 
@@ -991,7 +998,7 @@
                 </div>
 
                 <!-- Tab 2: Énergie & Coûts -->
-                <div id="tab-energy" class="tab-content">
+                <div id="tab-energy" class="tab-content" role="tabpanel" aria-labelledby="btn-tab-energy">
                     <div class="edu-section">
                         <div class="edu-card">
                             <div class="edu-card-header">
@@ -1054,7 +1061,7 @@
                 </div>
 
                 <!-- Tab 3: Couplage Clim -->
-                <div id="tab-couplage" class="tab-content">
+                <div id="tab-couplage" class="tab-content" role="tabpanel" aria-labelledby="btn-tab-couplage">
                     <div class="edu-section">
                         <div class="edu-card">
                             <div class="edu-card-header">
@@ -1095,7 +1102,7 @@
                 </div>
 
                 <!-- Tab 4: Saisons (Été/Hiver) -->
-                <div id="tab-saisons" class="tab-content">
+                <div id="tab-saisons" class="tab-content" role="tabpanel" aria-labelledby="btn-tab-saisons">
                     <div class="edu-section">
                         <div class="edu-card">
                             <div class="edu-card-header">
@@ -1103,7 +1110,7 @@
                                 <h4 data-i18n="saisons_title1">Le mode été : Confort direct par flux vertical</h4>
                             </div>
                             <p data-i18n="saisons_desc1">
-                                En été (ou en climat tropical permanent), le ventilateur tourne dans le sens horaire direct pour propulser l'air du haut vers le bas. Ce flux d'air vertical vient directement balayer la peau des occupants présents dans le cône de soufflage, maximisant le rafraîchissement par évaporation de la sueur.
+                                En été (ou en climat tropical permanent), le brasseur tourne le plus souvent dans le <strong>sens antihoraire</strong>, vu d'en bas, pour souffler l'air vers le bas. Ce flux d'air balaie la peau des occupants et accélère l'évaporation de la sueur. En cas de doute, suivez la notice : sous l'appareil, on doit sentir l'air descendre.
                             </p>
                         </div>
 
@@ -1117,7 +1124,7 @@
                                 En hiver, le brasseur d'air est utilisé pour la <strong>déstratification</strong> :
                             </p>
                             <ul style="margin-left: 1.5rem; margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted); display:flex; flex-direction:column; gap:6px;">
-                                <li data-i18n="saisons_li1">Il tourne généralement en <strong>mode inverse (anti-horaire)</strong> à basse vitesse pour propulser l'air doux vers le plafond.</li>
+                                <li data-i18n="saisons_li1">Il tourne en <strong>mode inverse (sens horaire, vu d'en bas)</strong> à basse vitesse pour pousser l'air vers le plafond.</li>
                                 <li data-i18n="saisons_li2">L'air s'étale sur le plafond et redescend doucement le long des murs sans générer de courant d'air direct froid sur les personnes.</li>
                                 <li data-i18n="saisons_li3">Cela homogénéise la chaleur dans toute la pièce, augmentant le confort au niveau du sol et réduisant les besoins de chauffage de l'ordre de <strong>5% à 10%</strong>.</li>
                             </ul>
@@ -1159,7 +1166,6 @@
         // Setup state variables
         let activeTemp = 28.0;
         let activeHum = 60;
-        let activeTheme = 'light';
 
         // Psychrometric scale settings
         let T_MIN = 10;
@@ -1271,136 +1277,49 @@
             return Math.min(100, Math.max(0, rh));
         }
 
-        // Givoni comfort & strategy zones definition
+        // Givoni comfort & strategy zones. Texts are in i18n.js (zone_<id>_…).
+        // Limits: temperature (°C), relative humidity (%), specific humidity (g/kg)
         const givoniZones = [
-            {
-                id: 'comfort',
-                name: 'Zone de Confort Naturel',
-                color: 'var(--color-comfort)',
-                bgColor: 'var(--color-comfort-bg)',
-                borderColor: 'var(--color-comfort-border)',
-                statusText: 'Confort optimal',
-                desc: 'Température et humidité idéales. Le métabolisme régule la chaleur corporelle sans assistance active. Profitez de ce confort passif.',
-                action: '✅ Conditions parfaites. Aucun traitement thermique requis.',
-                fanSpeed: 'off',
-                fanLabel: 'Brasseur d\'air arrêté',
-                fanDesc: 'Aucune ventilation nécessaire pour le confort thermique.',
-                // Base comfort coordinates limits
-                tMin: 20, tMax: 26, rhMin: 30, rhMax: 75, xMin: 4.5, xMax: 12
-            },
-            {
-                id: 'ventilation',
-                name: 'Zone de Confort Brasseur d\'Air',
-                color: 'var(--color-ventilation)',
-                bgColor: 'var(--color-ventilation-bg)',
-                borderColor: 'var(--color-ventilation-border)',
-                statusText: 'Ventilation efficace',
-                desc: 'La sensation de chaleur est lourde ou étouffante. La mise en mouvement de l\'air à 1 m/s crée une sensation de fraîcheur immédiate de 2°C à 4°C, évacuant la sueur et ramenant le ressenti dans la zone de confort.',
-                action: '🌀 Brasseur d\'air activé. Évite 100% de climatisation active.',
-                fanSpeed: 'medium',
-                fanLabel: 'Brasseur d\'air activé (Vitesse 2-4)',
-                fanDesc: 'Génère un flux d\'air rafraîchissant de 0,6 à 1,0 m/s sur la peau.',
-                tMin: 20, tMax: 32, rhMin: 30, rhMax: 80, xMin: 4.5, xMax: 17.5
-            },
-            {
-                id: 'inertia',
-                name: 'Inertie & Ventilation Nocturne',
-                color: 'var(--color-inertia)',
-                bgColor: 'var(--color-inertia-bg)',
-                borderColor: 'var(--color-inertia-border)',
-                statusText: 'Inertie recommandée',
-                desc: 'Climat chaud mais très sec. La chaleur diurne peut être absorbée par l\'inertie de la structure du bâtiment. Une ventilation intensive la nuit refroidit les murs qui restituent la fraîcheur en journée.',
-                action: '🏢 Fermez les fenêtres le jour, ventilez fortement la nuit.',
-                fanSpeed: 'slow',
-                fanLabel: 'Brasseur d\'air lent (Vitesse 1-2)',
-                fanDesc: 'Aide à brasser l\'air sec et homogénéiser la température.',
-                tMin: 26, tMax: 36, rhMin: 5, rhMax: 30, xMin: 0, xMax: 8
-            },
-            {
-                id: 'evaporative',
-                name: 'Rafraîchissement Évaporatif',
-                color: 'var(--color-evaporative)',
-                bgColor: 'var(--color-evaporative-bg)',
-                borderColor: 'var(--color-evaporative-border)',
-                statusText: 'Refroidissement adiabatique',
-                desc: 'Climat extrêmement chaud et très sec. Ajouter de l\'humidité à l\'air (par brumisation ou refroidisseur évaporatif) absorbe les calories par transition de phase de l\'eau, faisant chuter la température de l\'air de plusieurs degrés.',
-                action: '💦 Solution optimale : Brumisation ou rafraîchisseur adiabatique.',
-                fanSpeed: 'slow',
-                fanLabel: 'Brasseur d\'air en soutien',
-                fanDesc: 'Aide à diffuser l\'air refroidi par évaporation.',
-                tMin: 26, tMax: 40, rhMin: 0, rhMax: 25, xMin: 0, xMax: 10
-            },
-            {
-                id: 'heating',
-                name: 'Chauffage requis (ou Déstratification)',
-                color: 'var(--color-heating)',
-                bgColor: 'var(--color-heating-bg)',
-                borderColor: 'var(--color-heating-border)',
-                statusText: 'Climat froid',
-                desc: 'Températures trop basses pour le corps habillé léger. Si vous chauffez la pièce, l\'air chaud montera stagner au plafond. Utilisez le brasseur d\'air à très basse vitesse ou en rotation inversée pour faire redescendre cette chaleur (déstratification).',
-                action: '🔥 Allumez le chauffage + Brasseur d\'air en mode déstratification (sens inverse).',
-                fanSpeed: 'slow-reverse',
-                fanLabel: 'Mode Déstratification Hiver activé',
-                fanDesc: 'Fait redescendre l\'air chaud accumulé au plafond sans courant d\'air froid.',
-                tMin: 10, tMax: 20, rhMin: 0, rhMax: 100, xMin: 0, xMax: 28
-            },
-            {
-                id: 'climatisation',
-                name: 'Climatisation nécessaire (Couplage optimal BAP)',
-                color: 'var(--color-climatisation)',
-                bgColor: 'var(--color-climatisation-bg)',
-                borderColor: 'var(--color-climatisation-border)',
-                statusText: 'Rafraîchissement requis',
-                desc: 'Le climat dépasse les limites physiologiques de la simple ventilation (chaleur lourde extrême ou humidité saturée empêchant l\'évaporation de la sueur). Une climatisation active est requise pour déshumidifier et refroidir l\'espace.',
-                action: '❄️ Climatisation active. Réglez la consigne à 27°C et activez le brasseur d\'air !',
-                fanSpeed: 'fast',
-                fanLabel: 'Couplage Clim + BAP (Économies -25%)',
-                fanDesc: 'Permet de relever le thermostat de clim de 2°C pour un confort identique.',
-                tMin: 20, tMax: 40, rhMin: 0, rhMax: 100, xMin: 0, xMax: 28
-            }
-        ];
+            { id: 'comfort', palette: 'comfort', fanSpeed: 'off',
+                tMin: 20, tMax: 26, rhMin: 30, rhMax: 75, xMin: 4.5, xMax: 12, example: [23, 50] },
+            { id: 'ventilation', palette: 'ventilation', fanSpeed: 'medium',
+                tMin: 20, tMax: 32, rhMin: 30, rhMax: 80, xMin: 4.5, xMax: 17.5, example: [29, 60] },
+            { id: 'inertia', palette: 'inertia', fanSpeed: 'slow',
+                tMin: 26, tMax: 36, rhMin: 5, rhMax: 30, xMin: 0, xMax: 8 },
+            { id: 'evaporative', palette: 'evaporative', fanSpeed: 'slow',
+                tMin: 26, tMax: 40, rhMin: 0, rhMax: 25, xMin: 0, xMax: 10 },
+            // Mild temperature, but air too dry or too humid for the comfort zone: no cooling needed
+            { id: 'dry', palette: 'inertia', fanSpeed: 'off' },
+            { id: 'humid', palette: 'ventilation', fanSpeed: 'slow' },
+            { id: 'heating', palette: 'heating', fanSpeed: 'slow-reverse' },
+            { id: 'climatisation', palette: 'climatisation', fanSpeed: 'fast' }
+        ].map(zone => ({
+            ...zone,
+            color: `var(--color-${zone.palette})`,
+            bgColor: `var(--color-${zone.palette}-bg)`,
+            borderColor: `var(--color-${zone.palette}-border)`
+        }));
+        const findZone = (id) => givoniZones.find(zone => zone.id === id);
 
         // Determine which zone applies to given T, RH and x
         function checkActiveZone(T, RH, x) {
-            // First check base heating zone
-            if (T < 20) {
-                return givoniZones.find(z => z.id === 'heating');
-            }
-            
-            // Comfort zone is high priority
-            const zoneComfort = givoniZones.find(z => z.id === 'comfort');
-            if (T >= zoneComfort.tMin && T <= zoneComfort.tMax && 
-                x >= zoneComfort.xMin && x <= zoneComfort.xMax && 
-                RH >= zoneComfort.rhMin && RH <= zoneComfort.rhMax) {
-                return zoneComfort;
+            if (T < 20) return findZone('heating');
+
+            // Comfort first, then ventilation, which extends it, then the hot and dry strategies
+            for (const id of ['comfort', 'ventilation', 'inertia', 'evaporative']) {
+                const zone = findZone(id);
+                if (T >= zone.tMin && T <= zone.tMax &&
+                    x >= zone.xMin && x <= zone.xMax &&
+                    RH >= zone.rhMin && RH <= zone.rhMax) {
+                    return zone;
+                }
             }
 
-            // Ventilation zone expands comfort
-            const zoneVent = givoniZones.find(z => z.id === 'ventilation');
-            if (T >= zoneVent.tMin && T <= zoneVent.tMax && 
-                x >= zoneVent.xMin && x <= zoneVent.xMax && 
-                RH >= zoneVent.rhMin && RH <= zoneVent.rhMax) {
-                return zoneVent;
+            const comfort = findZone('comfort');
+            if (T <= comfort.tMax) {
+                return findZone(RH < comfort.rhMin || x < comfort.xMin ? 'dry' : 'humid');
             }
-
-            // Dry hot inertia zone
-            const zoneInertia = givoniZones.find(z => z.id === 'inertia');
-            if (T >= zoneInertia.tMin && T <= zoneInertia.tMax && 
-                x >= zoneInertia.xMin && x <= zoneInertia.xMax && 
-                RH >= zoneInertia.rhMin && RH <= zoneInertia.rhMax) {
-                return zoneInertia;
-            }
-
-            // Evaporative zone
-            const zoneEvap = givoniZones.find(z => z.id === 'evaporative');
-            if (T >= zoneEvap.tMin && T <= zoneEvap.tMax && 
-                x >= zoneEvap.xMin && x <= zoneEvap.xMax && 
-                RH >= zoneEvap.rhMin && RH <= zoneEvap.rhMax) {
-                return zoneEvap;
-            }
-
-            // Default to climatisation if hot and outside comfort/vent/inertia/evap limits
-            return givoniZones.find(z => z.id === 'climatisation');
+            return findZone('climatisation');
         }
 
         // Draw dynamic psychrometric grid and relative humidity lines
@@ -1545,19 +1464,6 @@
             return "M " + points.map(p => `${p.x} ${p.y}`).join(" L ") + " Z";
         }
 
-        // Helper to attach polygon events
-        function attachPolygonEvents(path, zone) {
-            path.addEventListener('click', (e) => {
-                const centerT = (zone.tMin + zone.tMax) / 2;
-                const centerRH = (zone.rhMin + zone.rhMax) / 2;
-                
-                document.getElementById('temp-slider').value = centerT.toFixed(1);
-                document.getElementById('hum-slider').value = Math.round(centerRH);
-                
-                updateState(centerT, centerRH);
-            });
-        }
-
         // Draw curved Givoni Comfort strategy polygons inside the SVG
         function renderComfortZones() {
             const zonesGroup = document.getElementById('zones-group');
@@ -1589,7 +1495,6 @@
             pathComfort.setAttribute('class', 'svg-zone-polygon');
             pathComfort.setAttribute('fill', zoneComfort.bgColor);
             pathComfort.setAttribute('stroke', zoneComfort.borderColor);
-            attachPolygonEvents(pathComfort, zoneComfort);
             zonesGroup.appendChild(pathComfort);
 
             // 2. Draw Ventilation zone (with Comfort zone subtracted)
@@ -1602,7 +1507,6 @@
             pathVent.setAttribute('class', 'svg-zone-polygon');
             pathVent.setAttribute('fill', zoneVent.bgColor);
             pathVent.setAttribute('stroke', zoneVent.borderColor);
-            attachPolygonEvents(pathVent, zoneVent);
             zonesGroup.appendChild(pathVent);
         }
 
@@ -1612,7 +1516,8 @@
             legendGrid.innerHTML = '';
 
             givoniZones.filter(z => z.id === 'comfort' || z.id === 'ventilation').forEach(zone => {
-                const item = document.createElement('div');
+                const item = document.createElement('button');
+                item.type = 'button';
                 item.className = 'legend-item';
                 item.id = `legend-${zone.id}`;
                 
@@ -1647,41 +1552,41 @@
                     });
                 });
                 
-                // Click sets to zone center
-                item.addEventListener('click', () => {
-                    const centerT = (zone.tMin + zone.tMax) / 2;
-                    const centerRH = (zone.rhMin + zone.rhMax) / 2;
-                    updateState(centerT, centerRH);
-                });
+                // Click shows a typical point of the zone
+                item.addEventListener('click', () => updateState(...zone.example));
 
                 legendGrid.appendChild(item);
             });
         }
 
-        // Core dynamic update routine
-        function updateState(temp, hum) {
+        const formatNumber = (value, digits = 1) => value.toLocaleString(
+            window.I18n.lang === 'fr' ? 'fr-FR' : 'en-US',
+            { minimumFractionDigits: digits, maximumFractionDigits: digits }
+        );
+
+        // Core dynamic update routine. The temperature is always in °C here, whatever the unit shown.
+        function updateState(tempC, hum) {
             const isImperial = window.I18n.unit === 'imperial';
-            let tempC = parseFloat(temp);
-            if (isImperial && tempC > 40) {
-                tempC = (tempC - 32) / 1.8;
-            }
-            activeTemp = tempC;
-            activeHum = parseInt(hum);
+            activeTemp = Math.min(40, Math.max(10, tempC));
+            activeHum = Math.min(100, Math.max(10, Math.round(hum)));
 
             // Update UI slider values
-            const tempDisplay = isImperial ? (activeTemp * 1.8 + 32).toFixed(1) : activeTemp.toFixed(1);
+            const tempDisplay = formatNumber(isImperial ? activeTemp * 1.8 + 32 : activeTemp);
             const tempUnit = isImperial ? '°F' : '°C';
             document.getElementById('temp-val').textContent = `${tempDisplay} ${tempUnit}`;
             document.getElementById('hum-val').textContent = `${activeHum} %`;
             document.getElementById('temp-slider').value = isImperial ? (activeTemp * 1.8 + 32).toFixed(1) : activeTemp;
             document.getElementById('hum-slider').value = activeHum;
+            document.getElementById('temp-slider').setAttribute('aria-valuetext', `${tempDisplay} ${tempUnit}`);
+            document.getElementById('hum-slider').setAttribute('aria-valuetext', `${activeHum} %`);
 
             // Calculate moisture parameters
             const xVal = calcX(activeTemp, activeHum);
             
             // Move pointer on chart SVG
             const pointerX = toSvgX(activeTemp);
-            const pointerY = toSvgY(xVal);
+            // Very hot and humid air is above the chart: keep the pointer on its top edge
+            const pointerY = Math.max(mTop, toSvgY(xVal));
             
             const pointer = document.getElementById('active-pointer');
             const ring = document.getElementById('pulse-ring');
@@ -1734,21 +1639,15 @@
             const fanLabel = document.getElementById('fan-sim-state');
             const fanDesc = document.getElementById('fan-sim-effect');
 
-            fanIcon.className = 'fan-icon-svg'; // Reset
+            const spin = {
+                'off': 'fan-spin-off',
+                'slow': 'fan-spin-slow',
+                'slow-reverse': 'fan-spin-slow fan-spin-reverse',
+                'medium': 'fan-spin-medium',
+                'fast': 'fan-spin-fast'
+            }[activeZone.fanSpeed];
+            fanIcon.setAttribute('class', `fan-icon-svg ${spin}`);
             fanIcon.style.fill = activeZone.color;
-
-            if (activeZone.fanSpeed === 'off') {
-                fanIcon.classList.add('fan-spin-off');
-            } else if (activeZone.fanSpeed === 'slow') {
-                fanIcon.classList.add('fan-spin-slow');
-            } else if (activeZone.fanSpeed === 'slow-reverse') {
-                fanIcon.classList.add('fan-spin-slow');
-                fanIcon.style.transform = 'scaleY(-1)'; // visual inverse representation
-            } else if (activeZone.fanSpeed === 'medium') {
-                fanIcon.classList.add('fan-spin-medium');
-            } else if (activeZone.fanSpeed === 'fast') {
-                fanIcon.classList.add('fan-spin-fast');
-            }
 
             fanLabel.textContent = window.I18n.t(`zone_${activeZone.id}_fanLabel`);
             fanDesc.textContent = window.I18n.t(`zone_${activeZone.id}_fanDesc`);
@@ -1767,13 +1666,7 @@
             if (mouseX >= mLeft && mouseX <= svgW - mRight && mouseY >= mTop && mouseY <= svgH - mBottom) {
                 const T = fromSvgX(mouseX);
                 const xVal = fromSvgY(mouseY);
-                const rh = calcRH(T, xVal);
-
-                // Bound sliders values safely
-                const boundedT = Math.min(T_MAX, Math.max(T_MIN, T));
-                const boundedRH = Math.min(100, Math.max(10, rh));
-
-                updateState(boundedT.toFixed(1), Math.round(boundedRH));
+                updateState(Math.round(T * 10) / 10, calcRH(T, xVal));
             }
         }
 
@@ -1809,9 +1702,9 @@
                 const displayX = window.I18n.unit === 'imperial' ? xVal * 7 : xVal;
                 tooltip.textContent = window.I18n.format(
                     window.I18n.t('chart_tooltip_format'),
-                    displayT.toFixed(1),
+                    formatNumber(displayT),
                     Math.round(rh),
-                    displayX.toFixed(1)
+                    formatNumber(displayX)
                 );
             } else {
                 tooltip.style.display = 'none';
@@ -1849,25 +1742,35 @@
 
         // Sliders change event listeners
         document.getElementById('temp-slider').addEventListener('input', (e) => {
-            updateState(e.target.value, activeHum);
+            const value = Number(e.target.value);
+            updateState(window.I18n.unit === 'imperial' ? (value - 32) / 1.8 : value, activeHum);
         });
 
         document.getElementById('hum-slider').addEventListener('input', (e) => {
-            updateState(activeTemp, e.target.value);
+            updateState(activeTemp, Number(e.target.value));
         });
 
-        // Tabs switcher
-        function switchTab(btn, tabId) {
-            document.querySelectorAll('.tab-btn').forEach(b => {
-                b.classList.remove('active');
-            });
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
+        // Tabs switcher (click, or left / right arrows)
+        const tabButtons = [...document.querySelectorAll('.tab-btn')];
 
-            btn.classList.add('active');
-            document.getElementById(tabId).classList.add('active');
+        function switchTab(btn) {
+            tabButtons.forEach(b => {
+                const selected = b === btn;
+                b.classList.toggle('active', selected);
+                b.setAttribute('aria-selected', String(selected));
+                b.tabIndex = selected ? 0 : -1;
+                document.getElementById(b.getAttribute('aria-controls')).classList.toggle('active', selected);
+            });
         }
+
+        document.querySelector('.nav-tabs').addEventListener('keydown', (e) => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+            if (!step) return;
+            const next = tabButtons[(tabButtons.indexOf(e.target) + step + tabButtons.length) % tabButtons.length];
+            switchTab(next);
+            next.focus();
+            e.preventDefault();
+        });
 
         // Theme switching logic matching index.html
         const themeBtn = document.getElementById('theme-toggle');
@@ -1878,12 +1781,10 @@
                 document.documentElement.removeAttribute('data-theme');
                 localStorage.setItem('brasse-theme', 'dark');
                 if (icon) icon.textContent = '🌙';
-                activeTheme = 'dark';
             } else {
                 document.documentElement.setAttribute('data-theme', 'light');
                 localStorage.setItem('brasse-theme', 'light');
                 if (icon) icon.textContent = '☀️';
-                activeTheme = 'light';
             }
             // Trigger redrawing to adjust grid line opacity or dynamic styles
             renderPsychrometricChart();
@@ -2008,11 +1909,9 @@
             if (savedTheme === 'light') {
                 document.documentElement.setAttribute('data-theme', 'light');
                 if (icon) icon.textContent = '☀️';
-                activeTheme = 'light';
             } else {
                 document.documentElement.removeAttribute('data-theme');
                 if (icon) icon.textContent = '🌙';
-                activeTheme = 'dark';
             }
 
             renderPsychrometricChart();

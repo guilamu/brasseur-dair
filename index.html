@@ -9,15 +9,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="fan.svg" type="image/svg+xml">
     <script src="i18n.js"></script>
 </head>
 <body>
     <!-- Disclaimer modal (first-load validation) -->
-    <div id="disclaimer-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
+    <div id="disclaimer-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title" aria-describedby="disclaimer-text">
         <div class="modal-card">
             <div class="modal-icon">⚠️</div>
             <h2 id="disclaimer-title" class="modal-title" data-i18n="disclaimer_title">Avertissement</h2>
-            <p class="modal-text" data-i18n="disclaimer_body">Cette application est un prototype indépendant fondé sur des travaux publics de recherche de l’ADEME. Elle n’a pas encore été validée par les équipes du projet BRASSE et ne doit pas être confondue avec l’outil officiel en cours de développement. Les résultats fournis sont donnés à titre indicatif et doivent être interprétés avec prudence.</p>
+            <p id="disclaimer-text" class="modal-text" data-i18n="disclaimer_body">Cette application est un prototype indépendant fondé sur des travaux publics de recherche de l’ADEME. Elle n’a pas encore été validée par les équipes du projet BRASSE et ne doit pas être confondue avec l’outil officiel en cours de développement. Les résultats fournis sont donnés à titre indicatif et doivent être interprétés avec prudence.</p>
             <button id="disclaimer-accept" class="btn-primary" type="button" data-i18n="disclaimer_accept">J'ai compris</button>
         </div>
     </div>
@@ -35,11 +36,11 @@
                 </div>
             </div>
             <div class="header-controls">
-                <a href="givoni.html" class="header-btn" data-i18n-title="header_btn_why" data-i18n="header_btn_why">
-                    <span>📊</span> Pourquoi le brasseur d'air ?
+                <a href="givoni.html" class="header-btn" data-i18n-title="header_btn_why">
+                    <span class="header-btn-icon" aria-hidden="true">📊</span> <span data-i18n="header_btn_why">Pourquoi le brasseur d'air ?</span>
                 </a>
-                <a href="comparatif.html" class="header-btn" data-i18n-title="header_btn_comparatif" data-i18n="header_btn_comparatif">
-                    <span>🔍</span> Comparatif BRASSE II
+                <a href="comparatif.html" class="header-btn" data-i18n-title="header_btn_comparatif">
+                    <span class="header-btn-icon" aria-hidden="true">🔍</span> <span data-i18n="header_btn_comparatif">Comparatif BRASSE II</span>
                 </a>
                 <button id="theme-toggle" class="theme-toggle" type="button" data-i18n-aria="theme_toggle_label" data-i18n-title="theme_toggle_title">
                     <span class="theme-icon">🌙</span>
@@ -94,6 +95,18 @@
                             </div>
                         </div>
                     </div>
+                    <div class="input-row">
+                        <div class="input-field full-width">
+                            <label for="security-height" data-i18n="label_security">Hauteur minimale des pales</label>
+                            <div class="select-wrapper">
+                                <select id="security-height" aria-describedby="security-hint">
+                                    <option value="213">2,13 m</option>
+                                    <option value="230">2,30 m</option>
+                                </select>
+                            </div>
+                            <p id="security-hint" class="input-hint" data-i18n="security_hint">2,30 m est proposé d'office pour les bureaux et les écoles.</p>
+                        </div>
+                    </div>
                 </fieldset>
 
                 <!-- Usage -->
@@ -118,11 +131,11 @@
                     <div class="input-field">
                         <label for="fan-count" data-i18n="fan_count_label">Brasseurs à installer</label>
                         <div class="select-wrapper">
-                            <select id="fan-count">
+                            <select id="fan-count" aria-describedby="fan-count-hint">
                                 <option value="auto" selected>—</option>
                             </select>
                         </div>
-                        <p id="fan-count-hint" class="input-hint" data-i18n="fan_count_hint_auto">Le nombre optimal est calculé automatiquement selon les dimensions de la pièce.</p>
+                        <p id="fan-count-hint" class="input-hint" ></p>
                     </div>
                 </fieldset>
 
@@ -132,10 +145,10 @@
                     <div class="input-field">
                         <label for="fan-diameter" data-i18n="fan_diameter_label">Diamètre du brasseur</label>
                         <div class="input-with-unit">
-                            <input type="number" id="fan-diameter" min="40" max="300" step="1" data-i18n-placeholder="fan_diameter_hint" placeholder="Auto">
+                            <input type="number" id="fan-diameter" min="40" max="730" step="1" data-i18n-placeholder="fan_diameter_placeholder" placeholder="Auto" aria-describedby="fan-diameter-hint">
                             <span class="unit" data-unit="diameter">cm</span>
                         </div>
-                        <p class="input-hint" data-i18n="fan_diameter_hint">Laissez vide pour un calcul automatique</p>
+                        <p id="fan-diameter-hint" class="input-hint" data-i18n="fan_diameter_hint">Laissez vide pour un calcul automatique</p>
                     </div>
                 </fieldset>
 
@@ -171,9 +184,9 @@
             </div>
 
             <!-- Placeholder when no results -->
-            <div id="results-placeholder" class="placeholder-message">
-                <div class="placeholder-icon">🌀</div>
-                <p data-i18n="results_placeholder">Renseignez les dimensions de votre pièce pour voir le placement optimal se mettre à jour automatiquement.</p>
+            <div id="results-placeholder" class="placeholder-message" role="status">
+                <div class="placeholder-icon" aria-hidden="true">🌀</div>
+                <p id="results-placeholder-text">Renseignez les dimensions de votre pièce pour voir le placement optimal se mettre à jour automatiquement.</p>
             </div>
 
             <!-- Results content (hidden initially) -->
@@ -197,6 +210,7 @@
                         <div class="card-label" data-i18n="card_ce">Effet rafraîchissant (°C)</div>
                     </div>
                 </div>
+                <p id="result-notice" class="result-notice hidden" role="status"></p>
 
                 <!-- Constraints checklist -->
                 <details id="constraints-section" class="results-section constraints-accordion">
@@ -216,13 +230,13 @@
                     <div class="viz-block">
                         <h3 data-i18n="view_plan">Vue en plan</h3>
                         <div class="canvas-wrapper">
-                            <canvas id="canvas-plan" width="600" height="500"></canvas>
+                            <canvas id="canvas-plan" width="600" height="500" role="img"></canvas>
                         </div>
                     </div>
                     <div class="viz-block">
                         <h3 data-i18n="view_section">Vue en coupe</h3>
                         <div class="canvas-wrapper">
-                            <canvas id="canvas-section" width="600" height="400"></canvas>
+                            <canvas id="canvas-section" width="600" height="400" role="img"></canvas>
                         </div>
                     </div>
                 </div>
@@ -235,8 +249,20 @@
 
                 <!-- Diameter recommendation -->
                 <div id="market-section" class="results-section">
-                    <h3 data-i18n="diameter_rec_title">Diamètre recommandé</h3>
-                    <div id="diameter-recommendation"></div>
+                    <h3 id="diameter-title">Diamètre recommandé</h3>
+                    <div class="diameter-ideal-display">
+                        <span class="diameter-ideal-number" id="diameter-number"></span>
+                        <span class="diameter-ideal-unit" id="diameter-unit"></span>
+                    </div>
+                    <div class="diameter-range-info" id="diameter-range"></div>
+                    <div class="diameter-range-bar-container">
+                        <input type="range" class="diameter-slider" id="diameter-slider" step="1" data-i18n-aria="diameter_slider_label" aria-label="Régler le diamètre">
+                        <div class="diameter-range-endpoints">
+                            <span id="diameter-slider-min"></span>
+                            <span id="diameter-slider-max"></span>
+                        </div>
+                        <button type="button" id="diameter-reset" class="btn-secondary hidden" data-i18n="diameter_reset">Revenir au diamètre automatique</button>
+                    </div>
                     <p class="market-note" data-i18n="market_note">Afin d'optimiser l'acoustique et la pérennité de votre brasseur, privilégiez un modèle avec fixation sur rotule/pivot.</p>
                 </div>
             </div>
@@ -269,6 +295,8 @@
         <p class="disclaimer" data-i18n="footer_disclaimer">Cet outil est fourni à titre indicatif. Consultez un professionnel pour toute installation.</p>
     </footer>
 
+    <script src="brasse2.js"></script>
+    <script src="moteur.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
