@@ -537,6 +537,20 @@
                     <label for="f_pmax" data-i18n="comparatif_label_power">Puissance max (W) ≤</label>
                     <input type="number" id="f_pmax" placeholder="ex: 30" step="0.1">
                 </div>
+                <div class="filter-item">
+                    <label for="q_limit" data-i18n="comparatif_label_quiet_limit">Limite de bruit choisie</label>
+                    <select id="q_limit">
+                        <option value="25">25 dB(A)</option>
+                        <option value="30">30 dB(A)</option>
+                        <option value="35" selected>35 dB(A)</option>
+                        <option value="40">40 dB(A)</option>
+                        <option value="45">45 dB(A)</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="f_quiet_min" data-i18n="comparatif_label_quiet_speed">V. air (m/s) sous cette limite ≥</label>
+                    <input type="number" id="f_quiet_min" placeholder="ex: 0.6" step="0.05" min="0">
+                </div>
                 <div class="filter-item" style="display:flex; align-items:end;">
                     <button id="btnReset" type="button" data-i18n="comparatif_reset">Réinitialiser</button>
                 </div>
@@ -566,6 +580,7 @@
                         <th data-col="rpmMax"><button type="button" class="th-sort"><span data-i18n="comparatif_th_rpm_max">RPM max</span><span class="sort-arrow" aria-hidden="true"></span></button></th>
                         <th data-col="dbMin"><button type="button" class="th-sort"><span data-i18n="comparatif_th_db_min">dB(A) min</span><span class="sort-arrow" aria-hidden="true"></span></button></th>
                         <th data-col="dbMax"><button type="button" class="th-sort"><span data-i18n="comparatif_th_db_max">dB(A) max</span><span class="sort-arrow" aria-hidden="true"></span></button></th>
+                        <th data-col="quietSpeed"><button type="button" class="th-sort"><span id="th-quiet"></span><span class="sort-arrow" aria-hidden="true"></span></button></th>
                         <th data-col="P_min"><button type="button" class="th-sort"><span data-i18n="comparatif_th_p_min">P min (W)</span><span class="sort-arrow" aria-hidden="true"></span></button></th>
                         <th data-col="P_max"><button type="button" class="th-sort"><span data-i18n="comparatif_th_p_max">P max (W)</span><span class="sort-arrow" aria-hidden="true"></span></button></th>
                         <th data-col="vmoy_min"><button type="button" class="th-sort"><span data-i18n="comparatif_th_v_min">V. moy. min (m/s)</span><span class="sort-arrow" aria-hidden="true"></span></button></th>
@@ -619,7 +634,7 @@
     <script>
     const fans = window.Brasse2.FANS;
     const byId = (id) => document.getElementById(id);
-    const t = (key) => window.I18n.t(key);
+    const t = (key, ...args) => window.I18n.format(window.I18n.t(key), ...args);
     const NONE = '<span class="na">—</span>';
     let sortCol = 'marque';
     let sortDir = 1;
@@ -633,6 +648,16 @@
         const limit = parseFloat(byId(id).value);
         if (Number.isNaN(limit)) return () => true;
         return (fan) => fan[column] != null && compare(fan[column], limit);
+    }
+
+    // Fastest air speed each fan gives without going over the chosen noise limit
+    function updateQuietSpeeds() {
+        const limit = Number(byId('q_limit').value);
+        fans.forEach(fan => {
+            fan.quiet = window.Brasse2.settingWithin(fan, limit);
+            fan.quietSpeed = fan.quiet ? fan.quiet.speed : null;
+        });
+        byId('th-quiet').textContent = t('comparatif_th_quiet', limit);
     }
 
     function getFiltered() {
@@ -656,6 +681,7 @@
             numberFilter('f_dbmax', 'dbMax', atMost),
             numberFilter('f_rpmmax', 'rpmMax', atMost),
             numberFilter('f_pmax', 'P_max', atMost),
+            numberFilter('f_quiet_min', 'quietSpeed', atLeast),
         ];
         return fans.filter(fan => filters.every(keep => keep(fan)));
     }
@@ -678,6 +704,7 @@
     }
 
     function renderTable() {
+        updateQuietSpeeds();
         const data = getFiltered().sort(compareFans);
         byId('tbody').innerHTML = data.map((fan, index) => `
             <tr>
@@ -693,6 +720,7 @@
                 <td>${fmt(fan.rpmMax, 1)}</td>
                 <td class="${dbClass(fan.dbMin)}">${fmt(fan.dbMin, 1)}</td>
                 <td class="${dbClass(fan.dbMax)}">${fmt(fan.dbMax, 1)}</td>
+                <td>${fan.quiet ? `${fmt(fan.quietSpeed, 2)} <span class="na">(${fan.quiet.v})</span>` : NONE}</td>
                 <td>${fmt(fan.P_min)}</td>
                 <td>${fmt(fan.P_max)}</td>
                 <td>${fmt(fan.vmoy_min, 2)}</td>
@@ -702,7 +730,7 @@
                 <td>${fan.speeds.length ? `<button type="button" class="toggle-detail" aria-expanded="false" aria-controls="detail-${index}">${t('comparatif_details_show')}</button>` : NONE}</td>
             </tr>
             <tr class="detail-row" id="detail-${index}" hidden>
-                <td colspan="19">
+                <td colspan="20">
                     <table class="speed-table">
                         <thead><tr><th>${t('comparatif_detail_speed')}</th><th>${t('comparatif_detail_rpm')}</th><th>${t('comparatif_detail_db')}</th></tr></thead>
                         <tbody>${fan.speeds.map(speed => `
@@ -742,7 +770,7 @@
     const filterFields = document.querySelectorAll('#filters select, #filters input');
     filterFields.forEach(field => field.addEventListener('input', renderTable));
     byId('btnReset').addEventListener('click', () => {
-        filterFields.forEach(field => { field.value = ''; });
+        filterFields.forEach(field => { field.value = field.id === 'q_limit' ? '35' : ''; });
         renderTable();
     });
 

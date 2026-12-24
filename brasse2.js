@@ -89,5 +89,32 @@
         return median(measured.filter(f => gap(f) <= reach).map(f => f.vmoy_max));
     }
 
-    return { FANS, TESTED_MIN_CM, TESTED_MAX_CM, estimateCE, reachableSpeed, median };
+    // Air speed at every setting of a fan. BRASSE II measured it at the lowest and highest settings;
+    // in between, the air speed is taken as proportional to the rotation speed.
+    function settings(fan) {
+        if (fan.vmoy_min === undefined || !fan.speeds.length) return [];
+        const spread = fan.rpmMax - fan.rpmMin;
+        return fan.speeds.map(({ v, rpm, db }) => ({
+            v, rpm, db,
+            speed: fan.vmoy_min + (spread ? (rpm - fan.rpmMin) / spread : 1) * (fan.vmoy_max - fan.vmoy_min),
+        }));
+    }
+
+    // Lowest setting that reaches an air speed, null when the fan is too slow
+    function settingFor(fan, speed) {
+        return settings(fan).find(setting => setting.speed >= speed - 1e-9) || null;
+    }
+
+    // Fastest setting that stays within a sound power level, null when even the lowest is louder
+    function settingWithin(fan, maxDb) {
+        return settings(fan).filter(setting => setting.db <= maxDb).pop() || null;
+    }
+
+    // Usual distance between the ceiling and the blades with the rod supplied (m)
+    const TYPICAL_DROP = median(FANS.filter(f => f.dist).map(f => f.dist));
+
+    return {
+        FANS, TESTED_MIN_CM, TESTED_MAX_CM, TYPICAL_DROP,
+        estimateCE, reachableSpeed, median, settings, settingFor, settingWithin,
+    };
 });

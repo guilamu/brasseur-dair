@@ -323,6 +323,10 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSecurityOptions();
         runCalculation();
     }
+    byId('models-more').addEventListener('click', () => {
+        showAllModels = !showAllModels;
+        displayModels(currentResult);
+    });
     window.addEventListener('unitchange', refreshAll);
     window.addEventListener('languagechange', refreshAll);
     initThemeToggle(() => currentResult && drawViews(currentResult));
@@ -465,9 +469,54 @@ function initLogoSpin() {
     logoIcon.addEventListener('pointerleave', () => animatePlaybackRate(1));
 }
 
+// ── Tested fans ───────────────────────────────────
+
+const MODELS_SHOWN = 5;
+let showAllModels = false;
+
+const formatNoise = (db) => `${formatNumber(db, 0)} dB(A)`;
+// Rods come in steps: rounded up to 5 cm
+const formatRod = (meters) => isImperial()
+    ? `${Math.ceil(meters * 100 / 2.54)} in`
+    : `${Math.ceil(meters * 20 - 1e-6) * 5} cm`;
+
+function displayModels(r) {
+    const byId = (id) => document.getElementById(id);
+    // Very large fans were not tested, and a layout that breaks the rules has nothing to suggest
+    const models = r.large || r.isDiagnostic ? [] : window.Moteur.compatibleFans(r);
+    const reaching = models.filter(model => model.useful).length;
+    const target = formatSpeed(r.usage.vMin);
+
+    byId('models-section').classList.toggle('hidden', r.isDiagnostic === true);
+    byId('models-intro').textContent = r.large ? t('models_none_large')
+        : !models.length ? t('models_none', formatHeight(r.maxDrop))
+            + (r.securityHeight > window.Moteur.SECURITY_BRASSE ? ` ${t('models_none_security', formatLength(window.Moteur.SECURITY_BRASSE))}` : '')
+        : reaching ? t('models_intro', models.length, reaching, target)
+        : t('models_intro_slow', models.length, target);
+    for (const id of ['models-table-wrap', 'models-note']) byId(id).classList.toggle('hidden', !models.length);
+
+    byId('models-body').innerHTML = (showAllModels ? models : models.slice(0, MODELS_SHOWN)).map(({ fan, useful, shown, extraRod }) => `
+        <tr${useful ? '' : ' class="is-slow"'}>
+            <th scope="row">${escapeHtml(fan.marque)} ${escapeHtml(fan.modele)}</th>
+            <td>${formatDiameter(fan.diam / 100, 'round')}</td>
+            <td>${escapeHtml(t('models_setting', shown.v.slice(1), fan.speeds.length))}</td>
+            <td>${formatSpeed(shown.speed)}${useful ? '' : `<br><small>${escapeHtml(t('models_slow'))}</small>`}</td>
+            <td>${effectValue(Brasse2.estimateCE(shown.speed))} ${effectUnit()}</td>
+            <td>${formatNoise(shown.db)}</td>
+            <td>${formatNumber(fan.P_max, 0)} W</td>
+            <td>${escapeHtml(extraRod >= MIN_EXTRA_ROD ? t('models_rod_extra', formatRod(extraRod)) : t('models_rod_supplied'))}</td>
+        </tr>`).join('');
+
+    const more = byId('models-more');
+    more.classList.toggle('hidden', models.length <= MODELS_SHOWN);
+    more.setAttribute('aria-expanded', String(showAllModels));
+    more.textContent = showAllModels ? t('models_less') : t('models_more', models.length);
+}
+
 // ── Results ───────────────────────────────────────
 
 function displayResults(r) {
+    displayModels(r);
     const checks = buildConstraintChecks(r);
     const hasFailures = checks.some(c => c.status === 'fail');
     const byId = (id) => document.getElementById(id);
@@ -505,6 +554,7 @@ function displayResults(r) {
         ['metric_d_max_global', r.dMaxGeo > 0 ? formatDiameter(r.dMaxGeo) : '—'],
         ['metric_h_mounting', formatHeight(r.hMontage)],
         ['metric_h_blades', formatHeight(r.hPales)],
+        ['metric_rod', describeRod(r)],
         ['metric_v_air', r.vHigh === null ? '—' : formatRange(r.vLow, r.vHigh, speedValue, speedUnit())],
         ['metric_v_reach', r.vReach === null ? '—' : formatSpeed(r.vReach)],
     ];
@@ -513,6 +563,16 @@ function displayResults(r) {
             <span class="metric-label">${escapeHtml(t(key))}</span>
             <span class="metric-value">${escapeHtml(value)}</span>
         </div>`).join('');
+}
+
+// Below 10 cm, an extension is not worth ordering
+const MIN_EXTRA_ROD = 0.1;
+
+// What to add to an ordinary rod: needed under a high ceiling, only advised elsewhere
+function describeRod(r) {
+    if (r.isDiagnostic || r.extraRod === null) return '—';
+    if (r.extraRod < MIN_EXTRA_ROD) return t('rod_supplied');
+    return t(r.longRod ? 'rod_extra' : 'rod_optional', formatRod(r.extraRod));
 }
 
 // One sentence under the cards when the result needs a warning
@@ -552,8 +612,11 @@ function buildExplanation(r) {
 
     paragraphs.push([
         t('explanation_mounting', buildMountingTooltip(r.mountingType), formatHeight(r.hPales), formatHeight(r.hMontage), formatHeight(r.securityHeight)),
-        t(r.mountingType === 'Standard' ? 'explanation_mounting_standard' : 'explanation_mounting_low_profile'),
+        r.mountingType === 'Standard' ? t('explanation_mounting_standard') : t('explanation_mounting_low_profile', formatHeight(r.maxDrop)),
         r.longRod ? t('explanation_long_rod', formatHeight(r.hPalesMax)) : '',
+        r.extraRod >= MIN_EXTRA_ROD
+            ? t(r.longRod ? 'explanation_rod' : 'explanation_rod_optional', formatRod(r.extraRod), formatHeight(Brasse2.TYPICAL_DROP))
+            : '',
         r.bladesTooHigh ? t('explanation_too_high', formatHeight(r.hPalesMax)) : '',
     ].filter(Boolean).join(' '));
 

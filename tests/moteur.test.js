@@ -163,3 +163,41 @@ test('no speed is estimated for diameters that were never tested', () => {
     assert.equal(Brasse2.reachableSpeed(300), null);
     assert.ok(Brasse2.reachableSpeed(132) > 0.6);
 });
+
+test('settings: the air speed goes from the slowest to the fastest measurement', () => {
+    const fan = Brasse2.FANS.find(f => f.id === '0302DCR152');
+    const settings = Brasse2.settings(fan);
+    assert.equal(settings.length, 6);
+    assert.ok(Math.abs(settings[0].speed - fan.vmoy_min) < 1e-9);
+    assert.ok(Math.abs(settings.at(-1).speed - fan.vmoy_max) < 1e-9);
+    assert.equal(Brasse2.settingFor(fan, 0.7).v, 'V3');
+    assert.equal(Brasse2.settingFor(fan, 1.5), null);
+    assert.equal(Brasse2.settingWithin(fan, 35).v, 'V3');
+    assert.equal(Brasse2.settingWithin(fan, 20), null);
+    for (const f of Brasse2.FANS) for (const s of Brasse2.settings(f)) assert.ok(s.speed > 0 && s.db > 0, f.id);
+});
+
+test('compatible fans fit the layout, the quiet ones that reach the target first', () => {
+    const r = Moteur.calculate(5, 4, 2.5, 'sejour');
+    const models = Moteur.compatibleFans(r);
+    assert.ok(models.length > 10);
+    for (const { fan } of models) {
+        assert.ok(fan.diam >= 100 * r.dMinFCC && fan.diam <= 100 * r.dMaxGeo);
+        assert.ok(2.5 - fan.dist >= 2.13 - 1e-9, `${fan.marque} ${fan.modele}: blades too low`);
+    }
+    const useful = models.filter(m => m.useful);
+    assert.deepEqual(models.slice(0, useful.length), useful);
+    useful.forEach((m, i) => {
+        assert.ok(m.useful.speed >= 0.6 - 1e-9);
+        if (i) assert.ok(m.useful.db >= useful[i - 1].useful.db);
+    });
+});
+
+test('rod: nothing to add under an ordinary ceiling, a long one under a high ceiling', () => {
+    assert.ok(Moteur.calculate(5, 4, 2.5, 'sejour').extraRod < 0.1);
+    const high = Moteur.calculate(5, 4, 6, 'sejour');
+    assert.ok(Math.abs(high.extraRod - (6 - 2 * high.D - Brasse2.TYPICAL_DROP)) < 1e-9);
+    for (const { fan, extraRod } of Moteur.compatibleFans(high)) {
+        assert.ok(6 - fan.dist - extraRod <= Math.max(2 * fan.diam / 100, 2.13) + 1e-9);
+    }
+});
