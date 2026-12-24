@@ -269,25 +269,27 @@
         return { code: 'small', minSize: SMALL_MIN_D / FCC_MAX };
     }
 
-    // Tested fans that suit a layout, those that reach the target speed first, quietest first
-    function compatibleFans(config) {
-        const target = config.usage.vMin;
-        return Brasse2.FANS
-            .filter(fan => {
-                const D = fan.diam / 100;
-                return fan.diam && fan.vmoy_max
-                    && D + EPSILON >= config.dMinFCC && D - EPSILON <= config.dMaxGeo
-                    // With the rod it was tested with, the blades stay above the safety height
-                    && config.HSP - fan.dist + EPSILON >= config.hPalesMin;
-            })
+    // Tested fans whose diameter suits a layout, whatever the ceiling height
+    function fansOfSuitableSize(config) {
+        return Brasse2.FANS.filter(fan => fan.diam && fan.dist !== null && Brasse2.settings(fan).length
+            && fan.diam / 100 + EPSILON >= config.dMinFCC && fan.diam / 100 - EPSILON <= config.dMaxGeo);
+    }
+
+    // Among them, those whose blades stay above the minimum height with the rod they were tested with.
+    // First the ones that reach the target speed, quietest first.
+    function compatibleFans(config, bladesMin = config.hPalesMin) {
+        return fansOfSuitableSize(config)
+            .filter(fan => config.HSP - fan.dist + EPSILON >= bladesMin)
             .map(fan => {
-                const useful = Brasse2.settingFor(fan, target);
+                const useful = Brasse2.settingFor(fan, config.usage.vMin);
+                const room = config.HSP - fan.dist;
                 return {
                     fan,
                     useful,
                     shown: useful || Brasse2.settings(fan).at(-1),
-                    // Rod to add so that the blades come down to 2 D
-                    extraRod: Math.max(0, config.HSP - Math.max(2 * fan.diam / 100, config.hPalesMin) - fan.dist),
+                    // Rod to add so that the blades come down to 2 D, and the most the minimum height allows
+                    extraRod: Math.max(0, room - Math.max(2 * fan.diam / 100, bladesMin)),
+                    maxExtraRod: Math.max(0, room - bladesMin),
                 };
             })
             .sort((a, b) => Boolean(b.useful) - Boolean(a.useful)
@@ -299,7 +301,9 @@
         config.usage = usage;
         // Rod: lowest position allowed for the blades, and what to add to an ordinary rod
         config.maxDrop = Math.max(0, config.HSP - config.hPalesMin);
-        config.extraRod = config.large ? null : Math.max(0, config.hMontage - Brasse2.TYPICAL_DROP);
+        config.extraRod = config.large ? null
+            : config.mountingType === 'Standard' ? Math.max(0, config.hMontage - Brasse2.TYPICAL_DROP) : 0;
+        config.maxExtraRod = Math.max(0, config.maxDrop - Brasse2.TYPICAL_DROP);
         config.fanPositions = [];
         for (let ix = 0; ix < config.nx; ix++) {
             for (let iy = 0; iy < config.ny; iy++) {
@@ -326,6 +330,6 @@
     return {
         EPSILON, USAGE_DATA, FCC_MIN, FCC_MAX, FF_LIMIT, LARGE_D, SMALL_MIN_D, SMALL_MAX_D,
         SECURITY_BRASSE, SECURITY_BRISE, MAX_FANS,
-        calculate, calculateDiagnostic, listOptions, compatibleFans, resolveMounting, floorCm, ceilCm,
+        calculate, calculateDiagnostic, listOptions, compatibleFans, fansOfSuitableSize, resolveMounting, floorCm, ceilCm,
     };
 });

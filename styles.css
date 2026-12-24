@@ -1070,11 +1070,78 @@ canvas {
 }
 
 .data-table small {
+    display: block;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.data-table small.is-warning {
     color: var(--orange);
+}
+
+.data-table .is-shown > * {
+    background: var(--bg-tertiary);
+}
+
+.data-table [aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 #models-more {
     margin-top: 0.75rem;
+}
+
+#options-body small {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 1.5rem 1.25rem;
+}
+
+.result-actions .section-note {
+    margin: 0;
+}
+
+#copy-fallback {
+    flex: 1 1 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+}
+
+.install-list {
+    margin: 1rem 0 0;
+    padding-left: 1.2rem;
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    line-height: 1.6;
+}
+
+.install-list li + li {
+    margin-top: 0.35rem;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.print-only {
+    display: none;
 }
 
 /* Diameter Recommendation */
@@ -1646,5 +1713,116 @@ canvas {
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
+    }
+}
+
+/* Printed sheet */
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    /* The light theme is applied just before printing: no fading from the dark one */
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+        font-size: 10pt;
+    }
+
+    body::before,
+    body::after,
+    .header-controls,
+    .modal-overlay,
+    #input-panel,
+    #results-panel > .panel-header,
+    .result-actions,
+    #constraints-section,
+    #explanation-section,
+    #options-section,
+    #metrics-section,
+    #market-section,
+    #models-more,
+    .footer-project-links {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block;
+        margin-bottom: 1rem;
+    }
+
+    #app-header,
+    #app-footer,
+    #app-main,
+    .panel,
+    .results-section,
+    .viz-block,
+    .summary-card {
+        position: static;
+        background: none !important;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+
+    #app-main {
+        display: block;
+        padding: 0;
+        max-width: none;
+    }
+
+    #app-header,
+    #app-footer,
+    .panel {
+        padding: 0;
+        border: none;
+    }
+
+    .summary-grid,
+    .viz-container,
+    .results-section {
+        padding: 0.6rem 0;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .summary-card,
+    .viz-block,
+    .data-table tr,
+    .install-list li {
+        break-inside: avoid;
+    }
+
+    .results-section h3 {
+        break-after: avoid;
+    }
+
+    .canvas-wrapper canvas {
+        width: auto !important;
+        height: auto !important;
+        max-width: 100%;
+        max-height: 80mm;
+    }
+
+    .data-table-wrap {
+        overflow: visible;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 0.35rem 0.5rem;
+    }
+
+    #print-link {
+        overflow-wrap: anywhere;
+        font-size: 9pt;
     }
 }

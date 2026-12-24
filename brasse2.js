@@ -53,7 +53,7 @@
         {"id":"1701DCR150","marque":"LucciAIR","modele":"Louisville","P_min":5,"P_max":38,"vmoy_min":0.57,"vmoy_max":1.18,"ce_min":2.7,"ce_max":3.76,"diam":150,"pales":5,"dist":0.29,"speeds":[{"v":"V1","rpm":85,"db":27.4},{"v":"V2","rpm":110,"db":36.9},{"v":"V3","rpm":127,"db":41.5},{"v":"V4","rpm":139,"db":45.5},{"v":"V5","rpm":150,"db":48.1},{"v":"V6","rpm":168,"db":51.7}],"rpmMin":85,"rpmMax":168,"dbMin":27.4,"dbMax":51.7,"nbVit":6},
         {"id":"1801DCR132","marque":"Wixled","modele":"Hanoi","P_min":5,"P_max":28,"vmoy_min":0.54,"vmoy_max":1.01,"ce_min":2.62,"ce_max":3.55,"diam":132,"pales":3,"dist":0.3,"speeds":[{"v":"V1","rpm":99,"db":29.3},{"v":"V2","rpm":116,"db":33.2},{"v":"V3","rpm":130,"db":37},{"v":"V4","rpm":144,"db":40},{"v":"V5","rpm":168,"db":45.4},{"v":"V6","rpm":187,"db":48.7}],"rpmMin":99,"rpmMax":187,"dbMin":29.3,"dbMax":48.7,"nbVit":6},
         {"id":"1803DCF132","marque":"Wixled","modele":"Bony","P_min":5,"P_max":28,"vmoy_min":0.34,"vmoy_max":0.53,"ce_min":1.83,"ce_max":2.61,"diam":132,"pales":3,"dist":0.19,"speeds":[{"v":"V1","rpm":108,"db":27.4},{"v":"V2","rpm":124,"db":32.9},{"v":"V3","rpm":137,"db":36.8},{"v":"V4","rpm":157,"db":41.4},{"v":"V5","rpm":180,"db":46.5},{"v":"V6","rpm":192,"db":48.5}],"rpmMin":108,"rpmMax":192,"dbMin":27.4,"dbMax":48.5,"nbVit":6},
-        {"id":"1802ACR132","marque":"Wixled","modele":"Taliou","P_min":15,"P_max":56,"vmoy_min":0.45,"vmoy_max":0.93,"ce_min":2.31,"ce_max":3.55,"rpmMin":null,"rpmMax":null,"dbMin":null,"dbMax":null,"nbVit":0,"speeds":[],"diam":null,"pales":null,"dist":null},
+        {"id":"1802ACR132","marque":"Wixled","modele":"Taliou","P_min":15,"P_max":56,"vmoy_min":0.45,"vmoy_max":0.93,"ce_min":2.31,"ce_max":3.55,"rpmMin":null,"rpmMax":null,"dbMin":null,"dbMax":null,"nbVit":null,"speeds":[],"diam":null,"pales":null,"dist":null},
         {"marque":"RSOnline","modele":"?","id":"","diam":140,"pales":3,"dist":0.34,"speeds":[{"v":"V1","rpm":270,"db":59.7}],"rpmMin":270,"rpmMax":270,"dbMin":59.7,"dbMax":59.7,"nbVit":1},
         {"id":"2101ACR122","marque":"Wiltec","modele":"65052","P_min":26,"P_max":55,"vmoy_min":0.44,"vmoy_max":0.69,"ce_min":2.29,"ce_max":3.01,"diam":122,"pales":4,"dist":0.26,"speeds":[{"v":"V1","rpm":118,"db":37.7},{"v":"V2","rpm":153,"db":42.4},{"v":"V3","rpm":189,"db":46.7}],"rpmMin":118,"rpmMax":189,"dbMin":37.7,"dbMax":46.7,"nbVit":3},
         {"id":"2301ACR122","marque":"Proficare","modele":"PC-DVL-3071","P_min":59,"P_max":63,"vmoy_min":0.37,"vmoy_max":0.76,"ce_min":1.97,"ce_max":3.14,"diam":122,"pales":null,"dist":0.23,"speeds":[{"v":"V1","rpm":142,"db":41.6},{"v":"V2","rpm":238,"db":54.4},{"v":"V3","rpm":283,"db":59.3}],"rpmMin":142,"rpmMax":283,"dbMin":41.6,"dbMax":59.3,"nbVit":3},
@@ -92,7 +92,7 @@
     // Air speed at every setting of a fan. BRASSE II measured it at the lowest and highest settings;
     // in between, the air speed is taken as proportional to the rotation speed.
     function settings(fan) {
-        if (fan.vmoy_min === undefined || !fan.speeds.length) return [];
+        if (fan.vmoy_min == null || !fan.speeds.length) return [];
         const spread = fan.rpmMax - fan.rpmMin;
         return fan.speeds.map(({ v, rpm, db }) => ({
             v, rpm, db,
@@ -110,11 +110,14 @@
         return settings(fan).filter(setting => setting.db <= maxDb).pop() || null;
     }
 
+    // Sound power of several identical fans running together
+    const totalNoise = (db, count) => db + 10 * Math.log10(count);
+
     // Usual distance between the ceiling and the blades with the rod supplied (m)
     const TYPICAL_DROP = median(FANS.filter(f => f.dist).map(f => f.dist));
 
     return {
         FANS, TESTED_MIN_CM, TESTED_MAX_CM, TYPICAL_DROP,
-        estimateCE, reachableSpeed, median, settings, settingFor, settingWithin,
+        estimateCE, reachableSpeed, median, settings, settingFor, settingWithin, totalNoise,
     };
 });

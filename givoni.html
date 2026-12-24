@@ -788,7 +788,7 @@
         <div class="header-content">
             <div class="logo-area">
                 <div class="logo-icon">
-                    <img src="fan.svg" alt="Brasseur d'air" width="48" height="48">
+                    <img src="fan.svg" alt="" width="48" height="48">
                 </div>
                 <div>
                     <h1 data-i18n="app_title">Brasseur d'Air</h1>
@@ -817,7 +817,7 @@
         </div>
     </header>
 
-    <div class="container">
+    <main class="container">
         
         <!-- Hero Introduction -->
         <section class="intro-hero">
@@ -886,7 +886,7 @@
                         <!-- Left Y-Axis title -->
                         <text x="25" y="290" transform="rotate(-90, 25, 290)" text-anchor="middle" class="svg-chart-label-axis" data-i18n="givoni_y_axis_specific">Humidité Spécifique (g d'eau / kg d'air sec)</text>
                         <!-- Right Y-Axis title -->
-                        <text x="790" y="290" transform="rotate(90, 790, 290)" text-anchor="middle" class="svg-chart-label-axis" data-i18n="givoni_y_axis_absolute">Humidité Absolue (g/kg)</text>
+                        <text x="790" y="290" transform="rotate(90, 790, 290)" text-anchor="middle" class="svg-chart-label-axis" data-i18n="givoni_y_axis_specific">Humidité Spécifique (g d'eau / kg d'air sec)</text>
 
                         <!-- Active Climate Point Indicator -->
                         <g clip-path="url(#plot-area-clip)">
@@ -1133,7 +1133,7 @@
                 </div>
             </section>
         </div>
-    </div>
+    </main>
 
     <!-- Footer -->
     <footer id="app-footer">
@@ -1151,7 +1151,7 @@
         <p data-i18n="footer_rules_interpretation">Les règles de calepinage, indicateurs de performance et données marché affichés ici sont une interprétation de ces travaux publics.</p>
         <div class="footer-project-links">
             <span class="footer-version" data-i18n="footer_version">Version 0.9.5</span>
-            <a class="footer-github-link" href="https://github.com/guilamu/brasseur-dair" target="_blank" rel="noopener noreferrer" aria-label="Accéder au code source sur GitHub">
+            <a class="footer-github-link" href="https://github.com/guilamu/brasseur-dair" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.19-.02-2.15-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.76 2.69 1.25 3.35.95.1-.75.4-1.25.73-1.54-2.56-.29-5.26-1.28-5.26-5.72 0-1.27.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.19 1.19a11.1 11.1 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
                 </svg>
@@ -1194,7 +1194,7 @@
             if (isImperial) {
                 tempSlider.min = "50";
                 tempSlider.max = "104";
-                tempSlider.step = "0.5";
+                tempSlider.step = "0.1";
             } else {
                 tempSlider.min = "10";
                 tempSlider.max = "40";
@@ -1287,7 +1287,7 @@
             { id: 'inertia', palette: 'inertia', fanSpeed: 'slow',
                 tMin: 26, tMax: 36, rhMin: 5, rhMax: 30, xMin: 0, xMax: 8 },
             { id: 'evaporative', palette: 'evaporative', fanSpeed: 'slow',
-                tMin: 26, tMax: 40, rhMin: 0, rhMax: 25, xMin: 0, xMax: 10 },
+                tMin: 26, tMax: 40, rhMin: 0, rhMax: 30, xMin: 0, xMax: 10 },
             // Mild temperature, but air too dry or too humid for the comfort zone: no cooling needed
             { id: 'dry', palette: 'inertia', fanSpeed: 'off' },
             { id: 'humid', palette: 'ventilation', fanSpeed: 'slow' },
@@ -1692,12 +1692,9 @@
             // Handle tooltip display
             if (mouseX >= mLeft && mouseX <= svgW - mRight && mouseY >= mTop && mouseY <= svgH - mBottom) {
                 const T = fromSvgX(mouseX);
-                const xVal = fromSvgY(mouseY);
+                // Above the 100 % curve, air cannot hold more water: show the saturated air
+                const xVal = Math.min(fromSvgY(mouseY), calcX(T, 100));
                 const rh = calcRH(T, xVal);
-
-                tooltip.style.display = 'block';
-                tooltip.style.left = `${e.clientX - rect.left + 15}px`;
-                tooltip.style.top = `${e.clientY - rect.top + 15}px`;
                 const displayT = window.I18n.unit === 'imperial' ? T * 1.8 + 32 : T;
                 const displayX = window.I18n.unit === 'imperial' ? xVal * 7 : xVal;
                 tooltip.textContent = window.I18n.format(
@@ -1706,6 +1703,11 @@
                     Math.round(rh),
                     formatNumber(displayX)
                 );
+                // Next to the pointer, on the side where there is room
+                tooltip.style.display = 'block';
+                const place = (pointer, size, available) => pointer + 15 + size > available ? Math.max(0, pointer - 15 - size) : pointer + 15;
+                tooltip.style.left = `${place(e.clientX - rect.left, tooltip.offsetWidth, rect.width)}px`;
+                tooltip.style.top = `${place(e.clientY - rect.top, tooltip.offsetHeight, rect.height)}px`;
             } else {
                 tooltip.style.display = 'none';
             }

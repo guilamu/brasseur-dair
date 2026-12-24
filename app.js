@@ -42,6 +42,15 @@ const formatDiameter = (meters, round) => `${diameterValue(meters, round)} ${dia
 // A diameter typed in inches must read back as typed
 const chosenDiameterValue = (r) => diameterValue(r.D, r.manualDiameterCm ? 'round' : 'floor');
 
+// Allowed diameters as shown. Rounding must not push the diameter of the layout out of its own range.
+function diameterBounds(r) {
+    const chosen = chosenDiameterValue(r);
+    return [
+        Math.min(diameterValue(r.dMin, 'ceil'), r.isDiagnostic ? Infinity : chosen),
+        Math.max(diameterValue(r.dMax, 'floor'), r.isDiagnostic ? 0 : chosen),
+    ];
+}
+
 const speedValue = (speed) => isImperial() ? formatNumber(speed * 60 * FEET, 0) : formatNumber(speed, 2);
 const speedUnit = () => isImperial() ? 'fpm' : 'm/s';
 const formatSpeed = (speed) => `${speedValue(speed)} ${speedUnit()}`;
@@ -99,10 +108,95 @@ document.addEventListener('DOMContentLoaded', () => {
     const state = {
         length: 5, width: 4, height: 2.5, diameter: null,
         count: null,            // null = recommended number of fans
-        fromSlider: false,      // diameter and count set with the slider: forgotten when the room changes
+        sliderCount: null,      // set while the slider is in use: it changes the diameter, not the layout
         securityTouched: false, // the safety height follows the usage until it is chosen
     };
     let currentResult = null;
+
+    // ── Link to the current calculation ──
+    // Everything is in metric, whatever the unit shown: the reader sees it in their own unit and language.
+
+    function shareQuery() {
+        const round = (value, digits) => String(Number(value.toFixed(digits)));
+        const params = new URLSearchParams();
+        params.set('l', round(state.length, 3));
+        params.set('w', round(state.width, 3));
+        params.set('h', round(state.height, 3));
+        params.set('u', usageSelect.value);
+        if (state.securityTouched) params.set('s', securitySelect.value);
+        const count = state.sliderCount ?? state.count;
+        if (count !== null) params.set('n', count);
+        if (state.diameter !== null) params.set('d', round(state.diameter * 100, 1));
+        return params.toString();
+    }
+    const shareUrl = (query) => new URL(`${location.pathname}?${query}`, location.href).href;
+
+    // A value that is missing or out of range is ignored
+    function readLink() {
+        const params = new URLSearchParams(location.search);
+        const number = (name) => params.has(name) && params.get(name) !== '' ? Number(params.get(name)) : NaN;
+        for (const [name, key, scale] of [['l', 'length', 1], ['w', 'width', 1], ['h', 'height', 1], ['d', 'diameter', 100]]) {
+            const value = number(name) / scale;
+            // Sizes typed in feet are accepted up to half a step outside the bounds
+            if (value >= LIMITS[key].min - 0.016 && value <= LIMITS[key].max + 0.016) state[key] = value;
+        }
+        if (Object.hasOwn(USAGE_DATA, params.get('u') ?? '')) usageSelect.value = params.get('u');
+        if ([...securitySelect.options].some(option => option.value === params.get('s'))) {
+            securitySelect.value = params.get('s');
+            state.securityTouched = true;
+        }
+        const count = number('n');
+        if (Number.isInteger(count) && count >= 1 && count <= window.Moteur.MAX_FANS) state.count = count;
+    }
+
+    // Keeps the address bar on the calculation shown, so that it can be bookmarked or reloaded
+    const defaultQuery = shareQuery();
+    let addressTimer = null;
+    function syncAddress() {
+        clearTimeout(addressTimer);
+        addressTimer = setTimeout(() => {
+            const query = shareQuery();
+            try {
+                history.replaceState(null, '', location.pathname + (query === defaultQuery ? '' : `?${query}`) + location.hash);
+            } catch {
+                // Some browsers refuse it for a page opened from the disk: the copy button still works
+            }
+        }, 400);
+    }
+
+    byId('copy-link').addEventListener('click', async () => {
+        const url = shareUrl(shareQuery());
+        const field = byId('copy-fallback');
+        try {
+            await navigator.clipboard.writeText(url);
+            field.classList.add('hidden');
+            byId('copy-status').textContent = t('copy_done');
+        } catch {
+            field.value = url;
+            field.classList.remove('hidden');
+            field.select();
+            byId('copy-status').textContent = t('copy_failed');
+        }
+    });
+
+    // ── Printed sheet ──
+    byId('print-sheet').addEventListener('click', () => window.print());
+    let screenTheme = null;
+    window.addEventListener('beforeprint', () => {
+        if (!currentResult) return;
+        screenTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', 'light');
+        drawViews(currentResult);
+        byId('print-link').textContent = t('print_link', shareUrl(shareQuery()));
+    });
+    window.addEventListener('afterprint', () => {
+        if (screenTheme === null) return;
+        if (screenTheme === 'dark') document.documentElement.removeAttribute('data-theme');
+        screenTheme = null;
+        drawViews(currentResult);
+    });
+
+    // ── Fields ──
 
     const toDisplay = (key, value) => {
         if (value === null) return '';
@@ -131,8 +225,8 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const [key, field] of Object.entries(LIMITS)) {
             const value = state[key];
             const empty = value === null;
-            // The bounds shown are rounded: accept what they display
-            const slack = 0.02;
+            // The bounds shown in feet or inches are rounded: accept what they display
+            const slack = !isImperial() ? 1e-6 : key === 'diameter' ? 0.5 * 0.0254 : 0.05 / FEET;
             const ok = empty ? Boolean(field.optional) : value >= field.min - slack && value <= field.max + slack;
             field.input.setAttribute('aria-invalid', String(!ok));
             if (ok) continue;
@@ -162,7 +256,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateFanCount(options, result) {
-        const lines = [`<option value="auto">${escapeHtml(autoLabel(options))}</option>`];
+        const recommended = options.find(o => o.recommended);
+        const auto = recommended ? t('fan_count_auto', recommended.numFans) : t('fan_count_auto_none');
+        const lines = [`<option value="auto">${escapeHtml(auto)}</option>`];
         for (const option of options) {
             const diameter = `${chosenDiameterValue(option)} ${diameterUnit()}`;
             lines.push(`<option value="${option.numFans}">${escapeHtml(t('fan_count_option', option.numFans, diameter))}</option>`);
@@ -172,20 +268,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (fanCountSelect.selectedIndex < 0) fanCountSelect.value = 'auto';
         fanCountSelect.disabled = options.length === 0;
 
-        const recommended = options.find(o => o.recommended);
         if (!recommended) {
-            fanCountHint.textContent = t('fan_count_hint_none');
+            fanCountHint.textContent = result ? t('fan_count_hint_none') : '';
         } else if (result.numFans === recommended.numFans) {
             fanCountHint.textContent = t('fan_count_hint_auto');
         } else {
             fanCountHint.textContent = t(state.diameter === null ? 'fan_count_hint_chosen' : 'fan_count_hint_chosen_diameter', recommended.numFans)
                 + (result.ffOk ? '' : ` ${t('fan_count_warning_ff', formatNumber(result.ffCell))}`);
         }
-    }
-
-    function autoLabel(options) {
-        const recommended = options.find(o => o.recommended);
-        return recommended ? t('fan_count_auto', recommended.numFans) : t('fan_count_auto_none');
     }
 
     function updateUsageInfo() {
@@ -207,23 +297,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function runCalculation() {
+    function runCalculation({ roomChanged = false } = {}) {
         const problem = describeInvalidFields();
-        if (problem) return showMessage(problem);
+        if (problem) {
+            updateFanCount([], null);
+            return showMessage(problem);
+        }
 
         const { length, width, height } = state;
         const usage = usageSelect.value;
         const diameterCm = state.diameter === null ? null : state.diameter * 100;
         const securityHeight = Number(securitySelect.value) / 100;
-        const options = window.Moteur.listOptions(length, width, height, usage, diameterCm, { securityHeight });
+        const listOptions = (diameter) => window.Moteur.listOptions(length, width, height, usage, diameter, { securityHeight });
+        // The slider only changes the diameter of the layout on screen: the other layouts stay on offer
+        const options = listOptions(state.sliderCount === null ? diameterCm : null);
 
         // The number chosen earlier may not suit the new room any more
-        if (state.count !== null && options.length && !options.some(o => o.numFans === state.count)) state.count = null;
+        if (state.count !== null && (options.length || roomChanged) && !options.some(o => o.numFans === state.count)) state.count = null;
 
-        let result = options.find(o => state.count === null ? o.recommended : o.numFans === state.count);
+        const count = state.sliderCount ?? state.count;
+        const candidates = state.sliderCount === null ? options : listOptions(diameterCm);
+        let result = candidates.find(o => count === null ? o.recommended : o.numFans === count);
         if (!result) {
             result = diameterCm
-                ? window.Moteur.calculateDiagnostic(length, width, height, usage, diameterCm, { securityHeight, targetFanCount: state.count })
+                ? window.Moteur.calculateDiagnostic(length, width, height, usage, diameterCm, { securityHeight, targetFanCount: count })
                 : window.Moteur.calculate(length, width, height, usage, null, { securityHeight });
         }
         if (result.error) {
@@ -238,14 +335,23 @@ document.addEventListener('DOMContentLoaded', () => {
         updateFanCount(options, result);
         updateSlider(result);
         displayResults(result);
+        displayOptions(options, result);
         drawViews(result);
+        syncAddress();
     }
+
+    // Same choice as in the menu, from the comparison table
+    byId('options-body').addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        chooseCount(button.dataset.recommended ? null : Number(button.dataset.count));
+        byId('options-body').querySelector('[aria-pressed="true"]')?.focus();
+    });
 
     // ── Diameter slider ──
 
     function updateSlider(r) {
-        const min = Math.min(diameterValue(r.dMin, 'ceil'), r.isDiagnostic ? Infinity : chosenDiameterValue(r));
-        const max = Math.max(diameterValue(r.dMax, 'floor'), r.isDiagnostic ? 0 : chosenDiameterValue(r));
+        const [min, max] = diameterBounds(r);
         const usable = r.dMax >= r.dMin && min < max;
         slider.min = min;
         slider.max = max;
@@ -265,55 +371,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
     slider.addEventListener('input', () => {
         // Sliding changes the diameter of the layout on screen, not the layout
-        state.count = currentResult.isDiagnostic ? state.count : currentResult.numFans;
+        state.sliderCount = currentResult.numFans;
         state.diameter = fromDisplay('diameter', slider.value);
-        state.fromSlider = true;
         refreshFields();
         runCalculation();
     });
 
     byId('diameter-reset').addEventListener('click', () => {
         state.diameter = null;
-        if (state.fromSlider) state.count = null;
-        state.fromSlider = false;
+        state.sliderCount = null;
         refreshFields();
         runCalculation();
-        slider.focus();
+        (slider.disabled ? LIMITS.diameter.input : slider).focus();
     });
 
     function forgetSlider() {
-        if (!state.fromSlider) return;
+        if (state.sliderCount === null) return;
         state.diameter = null;
-        state.count = null;
-        state.fromSlider = false;
+        state.sliderCount = null;
         LIMITS.diameter.input.value = '';
+    }
+
+    function chooseCount(count) {
+        forgetSlider();
+        state.count = count;
+        runCalculation();
     }
 
     // ── Events ──
 
     for (const [key, field] of Object.entries(LIMITS)) {
         field.input.addEventListener('input', () => {
-            if (key === 'diameter') state.fromSlider = false;
+            if (key === 'diameter') state.sliderCount = null;
             else forgetSlider();
             state[key] = fromDisplay(key, field.input.value);
-            runCalculation();
+            runCalculation({ roomChanged: key !== 'diameter' });
         });
     }
     usageSelect.addEventListener('change', () => {
         forgetSlider();
         updateUsageInfo();
         updateSecurityOptions();
-        runCalculation();
+        runCalculation({ roomChanged: true });
     });
     securitySelect.addEventListener('change', () => {
         state.securityTouched = true;
         forgetSlider();
-        runCalculation();
+        runCalculation({ roomChanged: true });
     });
     fanCountSelect.addEventListener('change', () => {
-        if (state.fromSlider) forgetSlider();
-        state.count = fanCountSelect.value === 'auto' ? null : Number(fanCountSelect.value);
-        runCalculation();
+        chooseCount(fanCountSelect.value === 'auto' ? null : Number(fanCountSelect.value));
     });
     byId('calc-form').addEventListener('submit', (event) => event.preventDefault());
 
@@ -340,6 +447,7 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(() => currentResult && drawViews(currentResult));
     }).observe(byId('canvas-plan').parentElement);
 
+    readLink();
     refreshAll();
 });
 
@@ -475,36 +583,53 @@ const MODELS_SHOWN = 5;
 let showAllModels = false;
 
 const formatNoise = (db) => `${formatNumber(db, 0)} dB(A)`;
-// Rods come in steps: rounded up to 5 cm
-const formatRod = (meters) => isImperial()
-    ? `${Math.ceil(meters * 100 / 2.54)} in`
-    : `${Math.ceil(meters * 20 - 1e-6) * 5} cm`;
+// Short lengths read better in inches than in decimal feet
+const formatShort = (meters) => `${formatNumber(meters / (isImperial() ? 0.0254 : 0.01), 0)} ${diameterUnit()}`;
+// Rods come in steps: rounded up, unless the blades would then turn below the minimum height
+function formatRod(needed, allowed) {
+    const step = isImperial() ? 0.0254 : 0.05;
+    const steps = Math.min(Math.ceil(needed / step - 1e-6), Math.floor(allowed / step + 1e-6));
+    return formatShort(steps * step);
+}
+
+// How many tested fans suit the layout, or why none does
+function describeModels(r, models, target) {
+    const { SECURITY_BRASSE, fansOfSuitableSize, compatibleFans } = window.Moteur;
+    const count = models.length;
+    if (!count) {
+        if (r.large || !fansOfSuitableSize(r).length) {
+            return t('models_none_diameter', formatDiameter(Brasse2.TESTED_MIN_CM / 100, 'round'), formatDiameter(Brasse2.TESTED_MAX_CM / 100, 'round'));
+        }
+        const widerChoice = r.securityHeight > SECURITY_BRASSE && compatibleFans(r, SECURITY_BRASSE).length;
+        return t('models_none_height', formatShort(r.maxDrop))
+            + (widerChoice ? ` ${t('models_none_security', formatLength(SECURITY_BRASSE))}` : '');
+    }
+    const reaching = models.filter(model => model.useful).length;
+    const second = count === 1 ? (reaching ? 'models_single_reaches' : 'models_single_slow')
+        : ['models_reach_none', 'models_reach_one'][reaching] || 'models_reach_many';
+    return `${t(count === 1 ? 'models_fit_one' : 'models_fit_many', count)} ${t(second, target, reaching)}`;
+}
 
 function displayModels(r) {
     const byId = (id) => document.getElementById(id);
     // Very large fans were not tested, and a layout that breaks the rules has nothing to suggest
     const models = r.large || r.isDiagnostic ? [] : window.Moteur.compatibleFans(r);
-    const reaching = models.filter(model => model.useful).length;
-    const target = formatSpeed(r.usage.vMin);
 
     byId('models-section').classList.toggle('hidden', r.isDiagnostic === true);
-    byId('models-intro').textContent = r.large ? t('models_none_large')
-        : !models.length ? t('models_none', formatHeight(r.maxDrop))
-            + (r.securityHeight > window.Moteur.SECURITY_BRASSE ? ` ${t('models_none_security', formatLength(window.Moteur.SECURITY_BRASSE))}` : '')
-        : reaching ? t('models_intro', models.length, reaching, target)
-        : t('models_intro_slow', models.length, target);
+    byId('models-intro').textContent = describeModels(r, models, formatSpeed(r.usage.vMin));
     for (const id of ['models-table-wrap', 'models-note']) byId(id).classList.toggle('hidden', !models.length);
 
-    byId('models-body').innerHTML = (showAllModels ? models : models.slice(0, MODELS_SHOWN)).map(({ fan, useful, shown, extraRod }) => `
+    byId('models-body').innerHTML = (showAllModels ? models : models.slice(0, MODELS_SHOWN)).map(({ fan, useful, shown, extraRod, maxExtraRod }) => `
         <tr${useful ? '' : ' class="is-slow"'}>
             <th scope="row">${escapeHtml(fan.marque)} ${escapeHtml(fan.modele)}</th>
             <td>${formatDiameter(fan.diam / 100, 'round')}</td>
             <td>${escapeHtml(t('models_setting', shown.v.slice(1), fan.speeds.length))}</td>
-            <td>${formatSpeed(shown.speed)}${useful ? '' : `<br><small>${escapeHtml(t('models_slow'))}</small>`}</td>
+            <td>${formatSpeed(shown.speed)}${useful ? '' : `<small class="is-warning">${escapeHtml(t('models_slow'))}</small>`}</td>
             <td>${effectValue(Brasse2.estimateCE(shown.speed))} ${effectUnit()}</td>
             <td>${formatNoise(shown.db)}</td>
             <td>${formatNumber(fan.P_max, 0)} W</td>
-            <td>${escapeHtml(extraRod >= MIN_EXTRA_ROD ? t('models_rod_extra', formatRod(extraRod)) : t('models_rod_supplied'))}</td>
+            <td>${escapeHtml(extraRod >= MIN_EXTRA_ROD ? t('models_rod_extra', formatRod(extraRod, maxExtraRod)) : t('models_rod_supplied'))}
+                <small>${escapeHtml(t('models_drop', formatShort(fan.dist)))}</small></td>
         </tr>`).join('');
 
     const more = byId('models-more');
@@ -513,10 +638,48 @@ function displayModels(r) {
     more.textContent = showAllModels ? t('models_less') : t('models_more', models.length);
 }
 
+// ── Comparison and installation ───────────────────
+
+function displayOptions(options, shown) {
+    const byId = (id) => document.getElementById(id);
+    byId('options-section').classList.toggle('hidden', options.length < 2);
+    byId('options-note').textContent = t('options_note', formatSpeed(shown.usage.vMin));
+    // The slider may have changed the diameter of the layout on screen
+    const rows = options.map(option => !shown.isDiagnostic && option.numFans === shown.numFans
+        ? { ...shown, recommended: option.recommended } : option);
+    byId('options-body').innerHTML = rows.map(option => {
+        const quietest = option.large ? null : window.Moteur.compatibleFans(option).find(model => model.useful);
+        const isShown = !shown.isDiagnostic && option.numFans === shown.numFans;
+        return `
+        <tr${isShown ? ' class="is-shown"' : ''}>
+            <th scope="row">${option.numFans}${option.recommended ? ` <small>${escapeHtml(t('options_recommended'))}</small>` : ''}</th>
+            <td>${chosenDiameterValue(option)} ${diameterUnit()}</td>
+            <td>${formatLength(option.cellL)} × ${formatLength(option.cellW)}</td>
+            <td>${formatNumber(option.fcc * 100, 0)} %</td>
+            <td>${option.vReach === null ? '—' : formatSpeed(option.vReach)}</td>
+            <td>${quietest ? formatNoise(Brasse2.totalNoise(quietest.useful.db, option.numFans)) : '—'}</td>
+            <td><button type="button" class="btn-secondary" data-count="${option.numFans}"${option.recommended ? ' data-recommended="1"' : ''} aria-pressed="${isShown}" aria-label="${escapeHtml(t(isShown ? 'options_shown_label' : 'options_choose_label', option.numFans))}">${escapeHtml(t(isShown ? 'options_shown' : 'options_choose'))}</button></td>
+        </tr>`;
+    }).join('');
+}
+
+function displayInstallation(r) {
+    const byId = (id) => document.getElementById(id);
+    // A layout that breaks the rules is not to be installed
+    byId('install-section').classList.toggle('hidden', r.isDiagnostic === true);
+    byId('install-heights').textContent = t('install_heights', formatHeight(r.hPales), formatHeight(r.hMontage), describeRod(r));
+    byId('install-body').innerHTML = r.fanPositions.map((position, index) => `
+        <tr><th scope="row">${index + 1}</th><td>${formatLength(position.x)}</td><td>${formatLength(position.y)}</td></tr>`).join('');
+    byId('print-room').textContent = t('print_room', formatLength(r.L), formatLength(r.W), formatLength(r.HSP), t(r.usage.label));
+}
+
 // ── Results ───────────────────────────────────────
 
 function displayResults(r) {
     displayModels(r);
+    displayInstallation(r);
+    document.getElementById('copy-status').textContent = '';
+    document.getElementById('copy-fallback').classList.add('hidden');
     const checks = buildConstraintChecks(r);
     const hasFailures = checks.some(c => c.status === 'fail');
     const byId = (id) => document.getElementById(id);
@@ -572,7 +735,7 @@ const MIN_EXTRA_ROD = 0.1;
 function describeRod(r) {
     if (r.isDiagnostic || r.extraRod === null) return '—';
     if (r.extraRod < MIN_EXTRA_ROD) return t('rod_supplied');
-    return t(r.longRod ? 'rod_extra' : 'rod_optional', formatRod(r.extraRod));
+    return t(r.longRod ? 'rod_extra' : 'rod_optional', formatRod(r.extraRod, r.maxExtraRod));
 }
 
 // One sentence under the cards when the result needs a warning
@@ -604,7 +767,7 @@ function buildExplanation(r) {
         ? t('explanation_single_placement', formatLength(first.x), formatLength(first.y), formatLength(r.distWall))
         : t('explanation_multi_placement', formatLength(r.distWall), formatLength(r.interDist)));
 
-    const range = [formatDiameter(r.dMin, 'ceil'), formatDiameter(Math.max(r.dMax, r.D))];
+    const range = diameterBounds(r).map(value => `${value} ${diameterUnit()}`);
     const chosen = `${chosenDiameterValue(r)} ${diameterUnit()}`;
     paragraphs.push(r.manualDiameterCm
         ? t('explanation_diameter_chosen', chosen, ...range)
@@ -612,10 +775,10 @@ function buildExplanation(r) {
 
     paragraphs.push([
         t('explanation_mounting', buildMountingTooltip(r.mountingType), formatHeight(r.hPales), formatHeight(r.hMontage), formatHeight(r.securityHeight)),
-        r.mountingType === 'Standard' ? t('explanation_mounting_standard') : t('explanation_mounting_low_profile', formatHeight(r.maxDrop)),
-        r.longRod ? t('explanation_long_rod', formatHeight(r.hPalesMax)) : '',
+        r.longRod ? '' : r.mountingType === 'Standard' ? t('explanation_mounting_standard') : t('explanation_mounting_low_profile', formatHeight(r.maxDrop)),
+        r.longRod && !r.bladesTooHigh ? t('explanation_long_rod', formatHeight(r.hPalesMax)) : '',
         r.extraRod >= MIN_EXTRA_ROD
-            ? t(r.longRod ? 'explanation_rod' : 'explanation_rod_optional', formatRod(r.extraRod), formatHeight(Brasse2.TYPICAL_DROP))
+            ? t(r.longRod ? 'explanation_rod' : 'explanation_rod_optional', formatRod(r.extraRod, r.maxExtraRod), formatShort(Brasse2.TYPICAL_DROP))
             : '',
         r.bladesTooHigh ? t('explanation_too_high', formatHeight(r.hPalesMax)) : '',
     ].filter(Boolean).join(' '));

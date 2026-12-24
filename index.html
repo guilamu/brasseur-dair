@@ -28,7 +28,7 @@
         <div class="header-content">
             <div class="logo-area">
                 <div class="logo-icon">
-                    <img src="fan.svg" alt="Brasseur d'air" width="48" height="48">
+                    <img src="fan.svg" alt="" width="48" height="48">
                 </div>
                 <div>
                     <h1 data-i18n="app_title">Brasseur d'Air</h1>
@@ -191,6 +191,12 @@
 
             <!-- Results content (hidden initially) -->
             <div id="results-content" class="hidden">
+                <!-- Printed sheet only -->
+                <div class="print-only">
+                    <h2 data-i18n="print_title">Fiche d'implantation de brasseurs d'air</h2>
+                    <p id="print-room"></p>
+                </div>
+
                 <!-- Summary cards -->
                 <div id="summary-cards" class="summary-grid">
                     <div class="summary-card card-fans">
@@ -212,6 +218,13 @@
                 </div>
                 <p id="result-notice" class="result-notice hidden" role="status"></p>
 
+                <div class="result-actions">
+                    <button type="button" id="copy-link" class="btn-secondary" data-i18n="copy_link">Copier le lien</button>
+                    <button type="button" id="print-sheet" class="btn-secondary" data-i18n="print_sheet">Imprimer la fiche</button>
+                    <span id="copy-status" class="section-note" role="status"></span>
+                    <input type="text" id="copy-fallback" class="hidden" readonly data-i18n-aria="copy_fallback_label" aria-label="Lien à copier">
+                </div>
+
                 <!-- Constraints checklist -->
                 <details id="constraints-section" class="results-section constraints-accordion">
                     <summary>
@@ -223,6 +236,28 @@
                 <div id="explanation-section" class="results-section">
                     <h3 data-i18n="explanation_title">Explication du choix</h3>
                     <div id="results-explanation" class="results-explanation"></div>
+                </div>
+
+                <!-- One, two, four fans… side by side -->
+                <div id="options-section" class="results-section">
+                    <h3 data-i18n="options_title">Comparer selon le nombre de brasseurs</h3>
+                    <div class="data-table-wrap" tabindex="0" role="region" data-i18n-aria="options_title" aria-label="Comparer selon le nombre de brasseurs">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" data-i18n="options_th_count">Brasseurs</th>
+                                    <th scope="col" data-i18n="options_th_diameter">Diamètre</th>
+                                    <th scope="col" data-i18n="options_th_zone">Zone de chacun</th>
+                                    <th scope="col" data-i18n="options_th_coverage">Couverture</th>
+                                    <th scope="col" data-i18n="options_th_speed">Vitesse d'air maximale</th>
+                                    <th scope="col" data-i18n="options_th_noise">Bruit total (LwA)</th>
+                                    <th scope="col"><span class="visually-hidden" data-i18n="options_th_action">Choix</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="options-body"></tbody>
+                        </table>
+                    </div>
+                    <p id="options-note" class="section-note"></p>
                 </div>
 
                 <!-- Visualizations -->
@@ -266,6 +301,33 @@
                     <p id="models-note" class="section-note" data-i18n="models_note"></p>
                 </div>
 
+                <!-- For the electrician -->
+                <div id="install-section" class="results-section">
+                    <h3 data-i18n="install_title">Pour la pose</h3>
+                    <p id="install-heights" class="section-intro"></p>
+                    <div class="data-table-wrap" tabindex="0" role="region" data-i18n-aria="install_positions" aria-label="Position des brasseurs">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" data-i18n="install_th_fan">Brasseur</th>
+                                    <th scope="col" data-i18n="install_th_left">Centre depuis le mur gauche du plan</th>
+                                    <th scope="col" data-i18n="install_th_top">Centre depuis le mur haut du plan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="install-body"></tbody>
+                        </table>
+                    </div>
+                    <ul class="install-list">
+                        <li data-i18n="install_fixing"></li>
+                        <li data-i18n="install_anchors"></li>
+                        <li data-i18n="install_ball_joint"></li>
+                        <li data-i18n="install_lights"></li>
+                        <li data-i18n="install_rod"></li>
+                        <li data-i18n="install_manual"></li>
+                    </ul>
+                    <p class="section-note" data-i18n="install_source"></p>
+                </div>
+
                 <!-- Detailed metrics -->
                 <div id="metrics-section" class="results-section">
                     <h3 data-i18n="metrics_title">Métriques détaillées</h3>
@@ -290,6 +352,8 @@
                     </div>
                     <p class="market-note" data-i18n="market_note">Afin d'optimiser l'acoustique et la pérennité de votre brasseur, privilégiez un modèle avec fixation sur rotule/pivot.</p>
                 </div>
+
+                <p id="print-link" class="print-only"></p>
             </div>
         </section>
     </main>
@@ -310,7 +374,7 @@
         <p data-i18n="footer_rules_interpretation">Les règles de calepinage, indicateurs de performance et données marché affichés ici sont une interprétation de ces travaux publics.</p>
         <div class="footer-project-links">
             <span class="footer-version" data-i18n="footer_version">Version 0.9.5</span>
-            <a class="footer-github-link" href="https://github.com/guilamu/brasseur-dair" target="_blank" rel="noopener noreferrer" aria-label="Accéder au code source sur GitHub">
+            <a class="footer-github-link" href="https://github.com/guilamu/brasseur-dair" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.19-.02-2.15-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.76 2.69 1.25 3.35.95.1-.75.4-1.25.73-1.54-2.56-.29-5.26-1.28-5.26-5.72 0-1.27.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.19 1.19a11.1 11.1 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
                 </svg>

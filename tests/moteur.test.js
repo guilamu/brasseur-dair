@@ -201,3 +201,31 @@ test('rod: nothing to add under an ordinary ceiling, a long one under a high cei
         assert.ok(6 - fan.dist - extraRod <= Math.max(2 * fan.diam / 100, 2.13) + 1e-9);
     }
 });
+
+test('two identical fans add 3 dB, four add 6 dB', () => {
+    assert.equal(Brasse2.totalNoise(30, 1), 30);
+    assert.ok(Math.abs(Brasse2.totalNoise(30, 2) - 33) < 0.02);
+    assert.ok(Math.abs(Brasse2.totalNoise(30, 4) - 36) < 0.03);
+});
+
+test('a rod never brings the blades below the minimum height', () => {
+    for (const [L, W, H, usage] of [[3.5, 3, 3, 'sejour'], [3.5, 3, 3, 'bureau'], [5, 4, 2.65, 'sejour'], [5, 4, 2.71, 'sejour'], [2.5, 2.5, 3.5, 'bureau']]) {
+        const r = Moteur.calculate(L, W, H, usage);
+        assert.ok(H - Brasse2.TYPICAL_DROP - r.maxExtraRod >= r.hPalesMin - 1e-9);
+        assert.ok(r.extraRod <= r.maxExtraRod + 1e-9);
+        if (r.mountingType !== 'Standard') assert.equal(r.extraRod, 0);
+        for (const { fan, extraRod, maxExtraRod } of Moteur.compatibleFans(r)) {
+            assert.ok(extraRod <= maxExtraRod + 1e-9);
+            assert.ok(H - fan.dist - maxExtraRod >= r.hPalesMin - 1e-9);
+        }
+    }
+});
+
+test('no tested fan: size and ceiling height are told apart', () => {
+    const tiny = Moteur.calculate(1.75, 1.75, 3, 'bureau');
+    assert.equal(Moteur.fansOfSuitableSize(tiny).length, 0);
+    const low = Moteur.calculate(5, 4, 2.5, 'bureau');
+    assert.ok(Moteur.fansOfSuitableSize(low).length > 0);
+    assert.equal(Moteur.compatibleFans(low).length, 0);
+    assert.ok(Moteur.compatibleFans(low, Moteur.SECURITY_BRASSE).length > 0);
+});
